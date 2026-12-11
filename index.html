@@ -52,6 +52,7 @@ button, .button {
   border-radius: 14px; border: 1px solid var(--line);
   background: var(--card); color: var(--ink); font: inherit; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 button.done { background: var(--green); border-color: var(--green); color: #fff; }
@@ -3237,7 +3238,8 @@ async function renderWrite(screen) {
   const fetchWeather = async (city) => {
     const coords = { '서울': [37.57, 126.98], '부산': [35.18, 129.08], '광주': [35.16, 126.85], '대전': [36.35, 127.38], '대구': [35.87, 128.6], '인천': [37.46, 126.71] }[city] || [37.57, 126.98];
     try {
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,weather_code&timezone=Asia%2FSeoul`);
+      const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 3000);
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,weather_code&timezone=Asia%2FSeoul`, { signal: ctrl.signal }); clearTimeout(tid);
       const j = await r.json();
       const code = j.current?.weather_code;
       const label = code === 0 ? '맑음' : code <= 3 ? '구름' : code >= 71 ? '눈' : code >= 51 ? '비' : '흐림';
@@ -3255,6 +3257,7 @@ async function renderWrite(screen) {
     const answers = {}; let i = 0;
     const drawStep = async () => {
       if (i >= steps.length) {
+        area.innerHTML = '<p>⏳ 말씀하신 내용을 아래 일기 칸에 정리하고 있어요...</p>';
         const city = answers.city === '네' ? '서울' : (answers.cityText || '서울');
         app.querySelector('input[name="weather"]').value = await fetchWeather(city);
         app.querySelector('textarea[name="body"]').value = [answers.daily, answers.body].filter(Boolean).join('\n\n');
@@ -3264,10 +3267,11 @@ async function renderWrite(screen) {
         return;
       }
       const step = steps[i]; speak(step.q);
-      area.innerHTML = `<p style="font-size:1.25em">${esc(step.q)}</p>
+      area.innerHTML = `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background:var(--line);font-size:13px;font-weight:700;margin-bottom:8px">질문 ${i + 1} / ${steps.length}</div>
+        <p style="font-size:1.25em;margin-top:4px">${esc(step.q)}</p>
         ${step.yesNo ? '<div class="row"><button type="button" data-dl="네">네</button><button type="button" data-dl="아니오">아니오</button></div><label>아니면 거주지를 적어 주세요</label><input id="dl-city" placeholder="예: 광주">' : ''}
         <label>답변</label><textarea id="dl-answer" style="min-height:90px" placeholder="음성 버튼을 누르거나 직접 적어 주세요"></textarea>
-        <div class="row"><button type="button" id="dl-voice">음성으로 답하기</button><button type="button" class="primary" id="dl-next">다음 질문</button><button type="button" id="dl-skip">건너뛰기</button></div>`;
+        <div class="row" style="margin-top:10px"><button type="button" id="dl-voice">음성으로 답하기</button><button type="button" class="primary" id="dl-next">${i + 1 === steps.length ? '작성 완료' : '다음 질문'}</button><button type="button" id="dl-skip">건너뛰기</button></div>`;
       area.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', () => { answers[step.key] = b.dataset.dl; area.querySelector('#dl-answer').value = b.dataset.dl; }));
       area.querySelector('#dl-voice').addEventListener('click', () => {
         const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3277,15 +3281,34 @@ async function renderWrite(screen) {
         rec.onerror = () => toast('⚠ 주의 · 잘 안 들렸어요. 다시 말해 주세요.');
         rec.start();
       });
+      let moved = false;
       const next = (skip) => {
+        if (moved) return;
+        moved = true;
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
         if (!skip) {
-          answers[step.key] = area.querySelector('#dl-answer').value.trim() || answers[step.key] || '';
+          answers[step.key] = (area.querySelector('#dl-answer')?.value || '').trim() || answers[step.key] || '';
           if (step.key === 'city') answers.cityText = area.querySelector('#dl-city')?.value.trim();
         }
-        i += 1; drawStep();
+        i += 1;
+        setTimeout(() => {
+          drawStep();
+          area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 30);
       };
-      area.querySelector('#dl-next').addEventListener('click', () => next(false));
-      area.querySelector('#dl-skip').addEventListener('click', () => next(true));
+      const bindAction = (btn, skip) => {
+        let startY = 0;
+        btn.addEventListener('touchstart', (e) => { startY = e.touches?.[0]?.clientY || 0; }, { passive: true });
+        btn.addEventListener('touchend', (e) => {
+          const endY = e.changedTouches?.[0]?.clientY || 0;
+          if (Math.abs(endY - startY) < 12) { e.preventDefault(); next(skip); }
+        });
+        btn.addEventListener('click', (e) => { e.preventDefault(); next(skip); });
+      };
+      bindAction(area.querySelector('#dl-next'), false);
+      bindAction(area.querySelector('#dl-skip'), true);
     };
     drawStep();
   };
