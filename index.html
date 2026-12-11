@@ -1,0 +1,3749 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#A8430F"><title>노을마루의 일기</title><style>:root {
+  --bg: #faf8f5;
+  --card: #ffffff;
+  --ink: #2b2118;
+  --muted: #75665a;
+  --accent: #d96b27;
+  --green: #2e5a44;
+  --line: #eadfd2;
+  --font-size: 18px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif;
+  font-size: var(--font-size);
+  line-height: 1.55;
+}
+body[data-theme="dark"] { --bg: #241a12; --card: #32241a; --ink: #f6ead9; --muted: #cbb59d; --line: #513d2c; }
+header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+header h1 { font-size: 1.15em; margin: 0; }
+header .screen-id { color: var(--accent); font-weight: 700; }
+main { max-width: 760px; margin: 0 auto; padding: 18px 16px 110px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin: 14px 0; }
+.muted { color: var(--muted); }
+button, .button {
+  min-height: 52px; min-width: 52px; padding: 12px 18px;
+  border-radius: 14px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+button.done { background: var(--green); border-color: var(--green); color: #fff; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+label { display: block; margin: 14px 0 6px; font-weight: 650; }
+input, textarea, select {
+  width: 100%; min-height: 52px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink); font: inherit;
+}
+textarea { min-height: 150px; resize: vertical; }
+nav.bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--card); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+nav.bottom a { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; color: var(--ink); text-decoration: none;  }
+nav.bottom a[aria-current="page"] { color: var(--accent); font-weight: 800; }
+.menu-list a { display: block; padding: 14px 4px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+.ad-slot { border: 1px dashed var(--line); border-radius: 14px; padding: 16px; text-align: center; color: var(--muted); }
+.fact { border-left: 4px solid var(--green); padding-left: 12px; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: 84px; background: var(--ink); color: var(--bg); padding: 14px; border-radius: 14px; text-align: center; }
+
+/* P0~P2 확정 기준 */
+:root { --accent: #a8430f; --small-size: 18px; }
+body { line-height: 1.6; }
+small, .muted, nav.bottom a { font-size: var(--small-size); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.stepper { display: flex; align-items: center; gap: 12px; margin: 8px 0 16px; }
+.stepper button { width: 52px; height: 52px; flex: 0 0 52px; font-size: 28px; font-weight: 800; }
+.stepper output { min-width: 76px; text-align: center; font-size: 1.2em; font-weight: 800; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 14px; background: var(--card); }
+.chip button { min-height: 52px; border-radius: 999px; }
+.ad-wrap { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; }
+.ad-label { font-size: var(--small-size); color: var(--muted); margin-bottom: 8px; }
+.recording { outline: 3px solid var(--accent); outline-offset: 3px; }
+.preview { font-size: var(--font-size); line-height: 1.6; }
+
+/* 2026-12-11 실기기 피드백: 타이포 강약 + 시간대 테마 4종 */
+.hint { font-size: 13.5px; color: var(--muted); line-height: 1.5; margin: 4px 0 10px; }
+body[data-theme="morning"] { --bg: #fdf6e3; --card: #fffdf6; --ink: #33301f; --muted: #7a7358; --line: #ece0c4; --accent: #b06a12; }
+body[data-theme="day"] { --bg: #f2f7fb; --card: #ffffff; --ink: #22303a; --muted: #5f7280; --line: #d8e4ee; --accent: #1d6fa8; }
+body[data-theme="sunset"] { --bg: #faf0e6; --card: #fffaf3; --ink: #2b2118; --muted: #75665a; --line: #ead2bc; --accent: #a8430f; }
+body[data-theme="night"] { --bg: #241a12; --card: #32241a; --ink: #f6ead9; --muted: #cbb59d; --line: #513d2c; --accent: #e08a4c; }
+.theme-card { border: 2px solid var(--line); border-radius: 16px; padding: 10px; text-align: center; }
+.theme-card[aria-pressed="true"] { border-color: var(--accent); font-weight: 800; }
+.theme-swatch { height: 56px; border-radius: 12px; margin-bottom: 8px; }
+.exercise-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.exercise-row label { flex: 1; margin: 0; }
+.exercise-row input[type="number"] { width: 110px; }
+.exercise-row .unit { font-weight: 700; min-width: 24px; }
+
+@keyframes cloudFloat {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(-5px) translateX(2px); }
+}
+.gratitude-clouds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 10px;
+  padding: 12px 4px 16px;
+}
+.cloud-chip {
+  border: 1.5px solid rgba(255,255,255,0.9);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(31, 41, 55, 0.08), inset 0 2px 5px rgba(255, 255, 255, 0.9);
+  animation: cloudFloat 4.4s ease-in-out infinite;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.cloud-chip:active {
+  transform: scale(0.95);
+}
+.cloud-0 { background: linear-gradient(135deg, #FFF1E6, #FFD7BA); color: #6B3410; border-color: #F4B992; animation-delay: 0s; }
+.cloud-1 { background: linear-gradient(135deg, #E6F7EC, #BCE8CB); color: #164A2C; border-color: #8FD1A6; animation-delay: -0.9s; }
+.cloud-2 { background: linear-gradient(135deg, #F1ECFA, #DACCF2); color: #3B1E75; border-color: #BEA8E6; animation-delay: -1.8s; }
+.cloud-3 { background: linear-gradient(135deg, #E3F4FD, #BAE2FA); color: #0B4F7A; border-color: #8AC8F0; animation-delay: -2.7s; }
+.cloud-4 { background: linear-gradient(135deg, #FFF8DC, #FFE69C); color: #664600; border-color: #F2CC66; animation-delay: -1.3s; }
+.cloud-5 { background: linear-gradient(135deg, #FDE8EF, #F8C4D6); color: #7A1438; border-color: #EC9DB8; animation-delay: -3.2s; }
+</style></head>
+<body><div id="app" aria-live="polite"></div>
+<script>
+// --- schema.js ---
+// 《노을마루의 일기》 로컬 데이터 스키마
+// 원칙: 회원가입 없이 기기 안에만 저장한다. 선택형 백업·동기화는 이후 단계에서
+// 데이터 종류별 동의(consents)를 확인한 뒤에만 이 스키마를 내보낸다.
+const DB_NAME = 'noeulmaru-diary';
+const DB_VERSION = 1;
+
+const STORES = {
+  settings: { keyPath: 'key', indexes: [] },
+  entries: {
+    keyPath: 'id',
+    indexes: [
+      { name: 'byDate', keyPath: 'date' },
+      { name: 'byType', keyPath: 'type' },
+      { name: 'byStatus', keyPath: 'status' },
+    ],
+  },
+  healthLogs: {
+    keyPath: 'id',
+    indexes: [{ name: 'byDate', keyPath: 'date' }],
+  },
+  activities: {
+    keyPath: 'id',
+    indexes: [{ name: 'byDate', keyPath: 'date' }],
+  },
+  photos: {
+    keyPath: 'id',
+    indexes: [{ name: 'byDate', keyPath: 'date' }],
+  },
+  familyEvents: {
+    keyPath: 'id',
+    indexes: [{ name: 'byDate', keyPath: 'date' }],
+  },
+  notes: {
+    keyPath: 'id',
+    indexes: [
+      { name: 'byDate', keyPath: 'date' },
+      { name: 'byTag', keyPath: 'tags', multiEntry: true },
+    ],
+  },
+  drafts: {
+    keyPath: 'id',
+    indexes: [
+      { name: 'byDate', keyPath: 'date' },
+      { name: 'byStatus', keyPath: 'status' },
+    ],
+  },
+};
+
+const ENTRY_TYPES = ['daily', 'idea', 'reading', 'gratitude', 'reflection'];
+const MOODS = ['뿌듯함', '평온함', '즐거움', '감사함', '사색', '피곤함'];
+
+function makeId(prefix = 'id') {
+  const rand = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
+  return `${prefix}-${rand}`;
+}
+
+function todayKey(date = new Date()) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+// --- screens.js ---
+// PRD 3장 ND-01~12 화면 체계
+const SCREENS = [
+  { id: 'ND-01', slug: 'onboarding', title: '첫 실행 온보딩', purpose: '로컬 저장 원칙, 글자 크기, 건강·위치 권한 동의' },
+  { id: 'ND-02', slug: 'home', title: '노을마루에서의 하루', purpose: '오늘의 건강, 일기, 그리고 감사한 일 3가지' },
+  { id: 'ND-03', slug: 'health', title: '원터치 건강 체크', purpose: '복약, 혈압·맥박, 수면, 운동 기록' },
+  { id: 'ND-04', slug: 'write', title: '오늘의 일기 쓰기', purpose: '자유 글쓰기, 음성 입력, 자동 초안 제안과 승인' },
+  { id: 'ND-04a', slug: 'draft', title: '일기 초안 제안', purpose: '사실 기반 초안, 출처 확인, 감정 질문, 승인 후 저장' },
+  { id: 'ND-05', slug: 'gratitude', title: '밤 3가지 감사', purpose: '3가지 감사와 인생 회고 질문' },
+  { id: 'ND-06', slug: 'timeline', title: '사진·동선 타임라인', purpose: '사진, 활동, 건강, 일기의 시간순 흐름' },
+  { id: 'ND-07', slug: 'monthly', title: '월간 달력과 월간지', purpose: '월간 기록, 기분·건강 통계, 회고 리포트' },
+  { id: 'ND-08', slug: 'family', title: '가족의 날', purpose: '기념일 D-day와 안부 문구' },
+  { id: 'ND-09', slug: 'hospital', title: '병원용 30일 건강 요약', purpose: '복약, 혈압, 수면, 운동 요약' },
+  { id: 'ND-10', slug: 'export-notes', title: '생각 잇기와 내보내기', purpose: '제텔카스텐 마크다운과 일기 모음 추출' },
+  { id: 'ND-11', slug: 'search', title: '일기 검색과 보관함', purpose: '키워드, 태그, 책갈피, 연결된 생각' },
+  { id: 'ND-12', slug: 'settings', title: '설정과 로컬 백업', purpose: '글자 크기, 테마, 알림, JSON 백업·복원' },
+];
+
+const screenBySlug = (slug) => SCREENS.find((s) => s.slug === slug) ?? SCREENS[1];
+
+// --- db.js ---
+
+// IndexedDB가 막힌 미리보기·샌드박스에서는 localStorage로, 그것도 막히면 메모리로 자동 대체한다.
+let backendPromise;
+const memoryStores = new Map();
+
+function localRead(storeName) {
+  try {
+    return JSON.parse(globalThis.localStorage?.getItem(`${DB_NAME}:${storeName}`) || '[]');
+  } catch { return memoryStores.get(storeName) || []; }
+}
+function localWrite(storeName, rows) {
+  memoryStores.set(storeName, rows);
+  try { globalThis.localStorage?.setItem(`${DB_NAME}:${storeName}`, JSON.stringify(rows)); } catch { /* 메모리 유지 */ }
+}
+const localBackend = {
+  kind: 'localStorage',
+  async put(storeName, value) {
+    const key = STORES[storeName].keyPath;
+    const rows = localRead(storeName).filter((r) => r[key] !== value[key]);
+    rows.push(value); localWrite(storeName, rows); return value[key];
+  },
+  async getAll(storeName) { return localRead(storeName); },
+  async getByDate(storeName, date) { return localRead(storeName).filter((r) => r.date === date); },
+  async remove(storeName, id) {
+    const key = STORES[storeName].keyPath;
+    localWrite(storeName, localRead(storeName).filter((r) => r[key] !== id));
+  },
+  async getSetting(key, fallback = null) {
+    return localRead('settings').find((r) => r.key === key)?.value ?? fallback;
+  },
+};
+const requestToPromise = (request) => new Promise((resolve, reject) => {
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+function idbBackend(db) {
+  const store = (name, mode) => db.transaction(name, mode).objectStore(name);
+  return {
+    kind: 'indexedDB',
+    put: (name, value) => requestToPromise(store(name, 'readwrite').put(value)),
+    getAll: (name) => requestToPromise(store(name).getAll()),
+    getByDate: (name, date) => {
+      const s = store(name);
+      return s.indexNames.contains('byDate') ? requestToPromise(s.index('byDate').getAll(date)) : Promise.resolve([]);
+    },
+    remove: (name, id) => requestToPromise(store(name, 'readwrite').delete(id)),
+    getSetting: async (key, fallback = null) =>
+      (await requestToPromise(store('settings').get(key)))?.value ?? fallback,
+  };
+}
+function openDb() {
+  if (!backendPromise) {
+    backendPromise = new Promise((resolve) => {
+      let settled = false;
+      const fallback = () => { if (!settled) { settled = true; resolve(localBackend); } };
+      try {
+        if (!globalThis.indexedDB) return fallback();
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        const timer = setTimeout(fallback, 1500);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          for (const [name, def] of Object.entries(STORES)) {
+            if (db.objectStoreNames.contains(name)) continue;
+            const store = db.createObjectStore(name, { keyPath: def.keyPath });
+            for (const index of def.indexes) store.createIndex(index.name, index.keyPath, { multiEntry: Boolean(index.multiEntry) });
+          }
+        };
+        request.onsuccess = () => { clearTimeout(timer); if (!settled) { settled = true; resolve(idbBackend(request.result)); } };
+        request.onerror = () => { clearTimeout(timer); fallback(); };
+        request.onblocked = () => { clearTimeout(timer); fallback(); };
+      } catch { fallback(); }
+    });
+  }
+  return backendPromise;
+}
+async function storageKind() { return (await openDb()).kind; }
+async function put(storeName, value) { return (await openDb()).put(storeName, value); }
+async function getAll(storeName) { return (await openDb()).getAll(storeName); }
+async function getByDate(storeName, date) { return (await openDb()).getByDate(storeName, date); }
+async function remove(storeName, id) { return (await openDb()).remove(storeName, id); }
+async function getSetting(key, fallback = null) { return (await openDb()).getSetting(key, fallback); }
+async function setSetting(key, value) { return put('settings', { key, value, updatedAt: new Date().toISOString() }); }
+async function countRecordDays() {
+  const [entries, healthLogs] = await Promise.all([getAll('entries'), getAll('healthLogs')]);
+  return new Set([...entries, ...healthLogs].map((r) => r.date).filter(Boolean)).size;
+}
+async function exportAll() {
+  const data = {};
+  for (const name of Object.keys(STORES)) data[name] = await getAll(name);
+  return { app: 'noeulmaru-diary', version: DB_VERSION, exportedAt: new Date().toISOString(), data };
+}
+async function importAll(payload) {
+  if (payload?.app !== 'noeulmaru-diary' || !payload.data) throw new Error('노을마루의 일기 백업 파일이 아닙니다.');
+  for (const name of Object.keys(STORES)) for (const row of payload.data[name] ?? []) await put(name, row);
+}
+
+// --- draft-engine.js ---
+// 5일 이상 기록 시 사실 기반 일기 초안 엔진 (PRD 6-4)
+// - 근거 있는 사실만 문장으로 만든다. 감정·이유는 단정하지 않고 질문으로 확인한다.
+// - 초안은 자동 저장되는 완성본이 아니다. 사용자가 승인해야 최종 일기가 된다.
+
+const DRAFT_MIN_RECORD_DAYS = 5;
+
+function isDraftEligible(recordDays, minDays = DRAFT_MIN_RECORD_DAYS) {
+  return Number(recordDays) >= minDays;
+}
+
+function fact(text, source) {
+  return { text, source };
+}
+
+function collectFacts({ activities = [], photos = [], healthLogs = [], entries = [] } = {}) {
+  const facts = [];
+  for (const a of [...activities].sort((x, y) => String(x.time).localeCompare(String(y.time)))) {
+    const where = a.place ? `${a.place}에서 ` : '';
+    const what = a.label || a.type;
+    if (what) facts.push(fact(`${a.time ? `${a.time}쯤 ` : ''}${where}${what} 활동을 했다.`, '동선'));
+  }
+  if (photos.length) {
+    const places = [...new Set(photos.map((p) => p.place).filter(Boolean))];
+    facts.push(
+      fact(
+        places.length
+          ? `${places.join(', ')}에서 사진 ${photos.length}장을 남겼다.`
+          : `사진 ${photos.length}장을 남겼다.`,
+        '사진',
+      ),
+    );
+  }
+  for (const h of healthLogs) {
+    if (h.exercise) facts.push(fact(`${h.exercise} 운동을 기록했다.`, '건강'));
+    if (h.steps) facts.push(fact(`${Number(h.steps).toLocaleString('ko-KR')}보를 걸었다.`, '건강'));
+  }
+  for (const e of entries) {
+    if (e.mood) facts.push(fact(`오늘의 기분으로 '${e.mood}'을(를) 골랐다.`, '메모'));
+  }
+  return facts;
+}
+
+function emotionQuestions(facts = []) {
+  const questions = [
+    { id: 'feeling', text: '오늘 기분은 어땠나요?' },
+    { id: 'highlight', text: '오늘 가장 마음에 남은 순간은 무엇이었나요?' },
+    { id: 'gratitude', text: '오늘 감사했던 일이 있다면 한 가지만 적어 주세요.' },
+  ];
+  if (!facts.length) {
+    questions.unshift({ id: 'day', text: '오늘은 주로 어디에서 무엇을 하며 보내셨나요?' });
+  }
+  return questions;
+}
+
+function buildDraft({ date, activities, photos, healthLogs, entries, recordDays }) {
+  if (!isDraftEligible(recordDays)) {
+    return {
+      eligible: false,
+      recordDays,
+      remainingDays: DRAFT_MIN_RECORD_DAYS - Number(recordDays || 0),
+    };
+  }
+  const facts = collectFacts({ activities, photos, healthLogs, entries });
+  const body = facts.length
+    ? facts.map((f) => f.text).join(' ')
+    : '오늘 하루를 차분히 돌아보았다.';
+  return {
+    eligible: true,
+    id: makeId('draft'),
+    date,
+    status: 'draft',
+    facts,
+    questions: emotionQuestions(facts),
+    body,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/** 질문 답변과 사용자 첨언을 반영한 '승인 대기' 본문을 만든다. 아직 저장 확정 아님. */
+function applyAnswers(draft, answers = {}, editedBody = '') {
+  const additions = draft.questions
+    .map((q) => String(answers[q.id] ?? '').trim())
+    .filter(Boolean);
+  const base = String(editedBody || draft.body).trim();
+  return {
+    ...draft,
+    status: 'awaiting-approval',
+    body: [base, ...additions].filter(Boolean).join('\n\n'),
+    answers,
+  };
+}
+
+/** 사용자 승인 후에만 최종 일기 항목으로 변환한다. */
+function approveDraft(draft) {
+  if (!draft || draft.status === 'draft') {
+    throw new Error('질문에 답하고 본문을 확인한 뒤 승인해 주세요.');
+  }
+  return {
+    id: makeId('메모'),
+    date: draft.date,
+    type: 'daily',
+    status: 'final',
+    source: 'auto-draft-approved',
+    body: draft.body,
+    facts: draft.facts,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+// --- zettel.js ---
+// 루만 제텔카스텐: 글 유형, Z번호, 꼬리물기 추천, 백링크, 마크다운 묶음
+const NOTE_TYPES = {
+  daily: '일상 일기',
+  idea: '💡 영감·아이디어',
+  reading: '📚 독서·배움',
+  gratitude: '감사',
+  reflection: '회고',
+};
+function zettelIdFor(date, existing = []) {
+  const prefix = `Z${String(date).replaceAll('-', '')}-`;
+  const used = existing.map((e) => e.zettelId).filter((z) => z?.startsWith(prefix))
+    .map((z) => Number(z.slice(prefix.length)) || 0);
+  return `${prefix}${String(Math.max(0, ...used) + 1).padStart(2, '0')}`;
+}
+function displayZettelId(entry, index = 0) {
+  return entry.zettelId || `Z${String(entry.date || '').replaceAll('-', '')}-${String(index + 1).padStart(2, '0')}`;
+}
+const words = (text = '') => new Set(String(text).toLowerCase().match(/[가-힣a-z0-9]{2,}/g) || []);
+function recommendLinks(entry, entries = [], limit = 3) {
+  const mine = words(entry.body);
+  return entries.filter((e) => e.id !== entry.id)
+    .map((e) => ({ entry: e, score: [...words(e.body)].filter((w) => [...mine].some((m) => m.slice(0, 2) === w.slice(0, 2))).length + (e.type === entry.type ? 1 : 0) }))
+    .filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, limit).map((r) => r.entry);
+}
+function linkEntry(entry, target) {
+  const zid = displayZettelId(target);
+  const links = [...new Set([...(entry.links || []), zid])];
+  const body = entry.body.includes(`[[${zid}]]`) ? entry.body : `${entry.body}\n\n[[${zid}]]`;
+  return { ...entry, links, body, updatedAt: new Date().toISOString() };
+}
+function backlinksFor(entry, entries = []) {
+  const zid = displayZettelId(entry);
+  return entries.filter((e) => e.id !== entry.id && ((e.links || []).includes(zid) || e.body?.includes(`[[${zid}]]`)));
+}
+function markdownBundle(entries = []) {
+  return entries.map((e, i) => {
+    const zid = displayZettelId(e, i);
+    const links = (e.links || []).map((z) => `[[${z}]]`).join(' ');
+    return `# ${zid} · ${NOTE_TYPES[e.type] || e.type || '일상 일기'}\n\n- 날짜: ${e.date || ''}\n${links ? `- 연결: ${links}\n` : ''}\n${e.body || ''}`;
+  }).join('\n\n---\n\n');
+}
+
+// --- questions.js ---
+// 4070 '오늘의 질문' 365선 (G 드라이브 노을마루의일기_밤샘작업_365질문_감성카피_2단계설계_2026-12-11)
+// 건강·가족·감사·재무·일·추억·영감 각 73개. 특정 날짜 지정 없이 계절 태그만 둔다.
+const QUESTIONS_365 = [
+ {
+  "id": "Q001",
+  "category": "건강",
+  "text": "오늘 아침에 눈을 떴을 때 몸이 가장 가벼웠던 곳은 어디였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q002",
+  "category": "건강",
+  "text": "어젯밤에 잠들기 전 따뜻한 차 한 잔을 마셨다면, 어떤 차였나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q003",
+  "category": "건강",
+  "text": "오늘 아침 식사로 드신 것 중 속이 가장 편안했던 음식은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q004",
+  "category": "건강",
+  "text": "오늘 걸으면서 가장 시원하게 느껴졌던 바람은 언제였나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q005",
+  "category": "건강",
+  "text": "오늘 하루 물은 몇 잔쯤 마셨나요? 목이 마를 때 가장 먼저 찾은 음료는 무엇인가요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q006",
+  "category": "건강",
+  "text": "요즘 어깨가 뻐근할 때 가장 먼저 풀어주는 방법은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q007",
+  "category": "건강",
+  "text": "오늘 점심에 천천히 씹어 먹은 음식이 있다면 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q008",
+  "category": "건강",
+  "text": "낮잠을 주무셨다면 몇 분쯤 주무셨나요? 일어난 뒤 기분은 어땠나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q009",
+  "category": "건강",
+  "text": "오늘 무릎이 가장 편했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q010",
+  "category": "건강",
+  "text": "아침에 일어나서 가장 먼저 하는 가벼운 몸풀기는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q011",
+  "category": "건강",
+  "text": "오늘 저녁에 먹은 따뜻한 국이나 찌개는 무엇인가요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q012",
+  "category": "건강",
+  "text": "요즘 잠이 잘 오는 날과 그렇지 않은 날, 가장 다른 점은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q013",
+  "category": "건강",
+  "text": "오늘 걸음 수를 세어 보셨나요? 가장 기분 좋게 걸었던 길은 어디였나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q014",
+  "category": "건강",
+  "text": "손가락이나 손목이 뻐근할 때 어떻게 풀어주시나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q015",
+  "category": "건강",
+  "text": "오늘 과일을 드셨다면 어떤 과일이 가장 달고 맛있었나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q016",
+  "category": "건강",
+  "text": "아침에 일어나서 창문을 열고 신선한 공기를 마신 기분은 어땠나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q017",
+  "category": "건강",
+  "text": "요즘 허리가 편해지는 자세나 습관이 있다면 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q018",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 졸렸던 시간은 언제였나요? 그때 어떻게 쉬셨나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q019",
+  "category": "건강",
+  "text": "저녁 식사 후에 가볍게 산책을 하셨나요? 어디까지 걸어가셨나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q020",
+  "category": "건강",
+  "text": "오늘 혈압을 재셨다면, 재기 전과 후의 마음은 어떻게 달랐나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q021",
+  "category": "건강",
+  "text": "요즘 눈이 피곤할 때 가장 먼저 해주는 휴식은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q022",
+  "category": "건강",
+  "text": "오늘 아침에 드신 밥 한 공기가 가장 맛있었던 이유는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q023",
+  "category": "건강",
+  "text": "더운 날 땀을 흘린 뒤에 마신 시원한 물 한 잔은 어떤 맛이었나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q024",
+  "category": "건강",
+  "text": "오늘 하루 중 몸을 가장 많이 움직인 일은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q025",
+  "category": "건강",
+  "text": "잠자리에 들기 전에 오늘 하루 몸을 칭찬해 준다면 어떤 말을 해주고 싶으세요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q026",
+  "category": "건강",
+  "text": "요즘 아침마다 챙겨 먹는 영양제나 약이 있다면, 어떻게 잊지 않고 챙기시나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q027",
+  "category": "건강",
+  "text": "오늘 계단을 오르내릴 때 다리 힘이 어떤 느낌이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q028",
+  "category": "건강",
+  "text": "추운 아침에 몸을 따뜻하게 해주는 나만의 방법이 있나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q029",
+  "category": "건강",
+  "text": "오늘 점심에 드신 반찬 중 가장 입맛을 돋운 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q030",
+  "category": "건강",
+  "text": "스트레칭을 할 때 가장 시원하게 느껴지는 부위는 어디인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q031",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 깊게 숨을 쉬었던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q032",
+  "category": "건강",
+  "text": "요즘 잠자리에서 일어나기 전에 몸을 깨우는 작은 습관이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q033",
+  "category": "건강",
+  "text": "오늘 먹은 간식 중 가장 기분 좋게 먹은 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q034",
+  "category": "건강",
+  "text": "비 오는 날에는 몸이 어떻게 느껴지나요? 그럴 때 어떻게 쉬시나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q035",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 개운하게 느껴졌던 샤워나 세수 시간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q036",
+  "category": "건강",
+  "text": "요즘 걷기 운동을 할 때 가장 즐겁게 듣는 소리는 무엇인가요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q037",
+  "category": "건강",
+  "text": "오늘 저녁에 발을 따뜻하게 담그거나 마사지한 적이 있나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q038",
+  "category": "건강",
+  "text": "아침 식사 전에 따뜻한 물을 마시는 습관이 있나요? 어떤 기분인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q039",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 배가 고팠던 순간은 언제였나요? 그때 무엇을 드셨나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q040",
+  "category": "건강",
+  "text": "요즘 몸무게를 재면 어떤 기분이 드나요? 몸무게보다 더 신경 쓰는 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q041",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 편안하게 앉았던 자리는 어디였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q042",
+  "category": "건강",
+  "text": "봄철에 꽃가루나 황사 때문에 코나 목이 불편할 때 어떻게 돌보시나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q043",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 땀이 났던 일은 무엇이었나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q044",
+  "category": "건강",
+  "text": "요즘 잠들기 전에 스마트폰 대신 무엇을 하며 마음을 가라앉히시나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q045",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 든든하게 느껴졌던 식사는 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q046",
+  "category": "건강",
+  "text": "가을 바람이 쌀쌀해질 때 가장 먼저 챙기는 옷이나 소품은 무엇인가요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q047",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 목이 편했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q048",
+  "category": "건강",
+  "text": "요즘 치아나 잇몸을 건강하게 지키기 위해 신경 쓰는 습관이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q049",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 기분 좋게 웃었던 순간, 몸도 함께 가벼워졌나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q050",
+  "category": "건강",
+  "text": "겨울철에 손발이 차가울 때 가장 먼저 따뜻하게 해주는 방법은 무엇인가요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q051",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 오래 서 있었던 시간은 언제였나요? 그 뒤에 어떻게 쉬셨나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q052",
+  "category": "건강",
+  "text": "요즘 아침에 일어나서 가장 먼저 마시는 음료는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q053",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 시원했던 그늘은 어디였나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q054",
+  "category": "건강",
+  "text": "요즘 운동 후에 근육이 뻐근할 때 어떻게 풀어주시나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q055",
+  "category": "건강",
+  "text": "오늘 저녁에 먹은 음식 중 내일 아침에도 또 먹고 싶은 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q056",
+  "category": "건강",
+  "text": "추석 연휴에 드신 음식 중 속이 가장 편안했던 것은 무엇인가요?",
+  "season": "추석"
+ },
+ {
+  "id": "Q057",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 졸음이 달아났던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q058",
+  "category": "건강",
+  "text": "요즘 혈압이나 건강 수치를 볼 때 가장 안심이 되는 숫자는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q059",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 상쾌했던 아침 공기는 언제 마셨나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q060",
+  "category": "건강",
+  "text": "요즘 잠을 잘 자기 위해 침실에 두는 물건이나 습관이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q061",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 많이 웃으면서 걸었던 길은 어디였나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q062",
+  "category": "건강",
+  "text": "설 연휴에 오래 앉아 있다가 몸을 풀어 준 방법이 있나요?",
+  "season": "설"
+ },
+ {
+  "id": "Q063",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 목이 말랐던 순간은 언제였나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q064",
+  "category": "건강",
+  "text": "요즘 아침마다 거울을 보며 몸 상태를 확인하는 습관이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q065",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 편안하게 느껴졌던 신발은 어떤 신발인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q066",
+  "category": "건강",
+  "text": "동지 무렵에 따뜻한 팥죽이나 차를 마시며 몸을 녹인 적이 있나요?",
+  "season": "동지"
+ },
+ {
+  "id": "Q067",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 기분 좋게 땀을 흘린 운동은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q068",
+  "category": "건강",
+  "text": "요즘 잠자기 전에 다리를 올려놓고 쉬는 습관이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q069",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 입맛이 없었던 순간은 언제였나요? 그때 어떻게 하셨나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q070",
+  "category": "건강",
+  "text": "입춘 무렵에 겨우내 움츠렸던 몸을 깨우는 나만의 방법이 있나요?",
+  "season": "입춘"
+ },
+ {
+  "id": "Q071",
+  "category": "건강",
+  "text": "오늘 하루 중 가장 편안하게 느껴졌던 온도는 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q072",
+  "category": "건강",
+  "text": "요즘 건강검진 결과를 볼 때 가장 먼저 확인하는 항목은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q073",
+  "category": "건강",
+  "text": "오늘 하루를 마무리하며 내일 아침 몸에게 해주고 싶은 부탁은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q074",
+  "category": "가족",
+  "text": "오늘 배우자와 가장 즐겁게 나눈 이야기는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q075",
+  "category": "가족",
+  "text": "자녀에게 오늘 전하고 싶은 짧은 응원 한마디는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q076",
+  "category": "가족",
+  "text": "부모님께 최근에 들은 말씀 중 가장 마음에 남은 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q077",
+  "category": "가족",
+  "text": "손주가 가장 귀엽게 느껴졌던 최근의 모습은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q078",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가에게 고맙다는 말을 전했나요? 누구에게요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q079",
+  "category": "가족",
+  "text": "배우자와 함께 먹은 오늘 식사 중 가장 맛있었던 메뉴는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q080",
+  "category": "가족",
+  "text": "자녀가 어릴 때 가장 좋아했던 놀이나 장난은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q081",
+  "category": "가족",
+  "text": "오랜 벗과 가장 최근에 나눈 전화나 문자 내용은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q082",
+  "category": "가족",
+  "text": "부모님과 함께 갔던 가장 기억에 남는 나들이는 어디였나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q083",
+  "category": "가족",
+  "text": "오늘 가족 단톡방에서 가장 웃음이 났던 이야기는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q084",
+  "category": "가족",
+  "text": "배우자의 어떤 작은 습관이 요즘 가장 정겹게 느껴지나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q085",
+  "category": "가족",
+  "text": "자녀가 커서 가장 자랑스러웠던 최근의 소식은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q086",
+  "category": "가족",
+  "text": "손주와 함께 해보고 싶은 가장 쉬운 놀이는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q087",
+  "category": "가족",
+  "text": "형제자매와 어릴 때 가장 자주 다퉜던 일은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q088",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가의 건강이 가장 걱정되었나요? 어떻게 챙겨주고 싶으세요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q089",
+  "category": "가족",
+  "text": "부모님께서 해주신 음식 중 가장 그리운 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q090",
+  "category": "가족",
+  "text": "배우자와 함께 걷기 좋은 동네 길은 어디인가요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q091",
+  "category": "가족",
+  "text": "자녀에게 물려주고 싶은 우리 집의 작은 전통은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q092",
+  "category": "가족",
+  "text": "오랜 친구와 다시 만나면 가장 먼저 하고 싶은 이야기는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q093",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가에게 미안한 마음이 들었던 일이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q094",
+  "category": "가족",
+  "text": "손주의 생일이나 기념일에 가장 먼저 떠오르는 선물은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q095",
+  "category": "가족",
+  "text": "부모님과 함께 보낸 명절 중 가장 따뜻했던 기억은 무엇인가요?",
+  "season": "추석"
+ },
+ {
+  "id": "Q096",
+  "category": "가족",
+  "text": "배우자와 의견이 다를 때 가장 먼저 하는 말은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q097",
+  "category": "가족",
+  "text": "자녀가 힘들어할 때 가장 먼저 건네는 위로의 말은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q098",
+  "category": "가족",
+  "text": "가족과 함께 본 가장 재미있었던 TV 프로그램이나 영화는 무엇인가요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q099",
+  "category": "가족",
+  "text": "오랜 벗에게 요즘 가장 궁금한 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q100",
+  "category": "가족",
+  "text": "부모님께 배운 생활 습관 중 지금도 지키는 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q101",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가가 웃는 모습을 보고 가장 행복했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q102",
+  "category": "가족",
+  "text": "배우자와 함께 가고 싶은 가까운 여행지는 어디인가요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q103",
+  "category": "가족",
+  "text": "자녀가 어릴 때 함께 읽었던 책이나 이야기가 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q104",
+  "category": "가족",
+  "text": "손주에게 들려주고 싶은 옛날이야기는 무엇인가요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q105",
+  "category": "가족",
+  "text": "가족과 함께 찍은 사진 중 가장 자주 꺼내 보는 것은 언제 찍은 사진인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q106",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가에게 도움을 받았나요? 어떤 도움이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q107",
+  "category": "가족",
+  "text": "형제자매와 함께한 어린 시절 여름 방학의 추억은 무엇인가요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q108",
+  "category": "가족",
+  "text": "배우자에게 요즘 가장 듣고 싶은 칭찬은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q109",
+  "category": "가족",
+  "text": "자녀의 결혼식이나 큰 경사 날 가장 먼저 떠오르는 장면은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q110",
+  "category": "가족",
+  "text": "오랜 친구와 함께 먹었던 가장 맛있는 음식은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q111",
+  "category": "가족",
+  "text": "부모님께서 가장 좋아하시는 간식이나 음료는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q112",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가와 함께 산책을 하셨나요? 어디를 걸으셨나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q113",
+  "category": "가족",
+  "text": "손주가 가장 좋아하는 간식이나 놀이는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q114",
+  "category": "가족",
+  "text": "가족과 함께 보내는 설날 아침의 풍경 중 가장 그리운 것은 무엇인가요?",
+  "season": "설"
+ },
+ {
+  "id": "Q115",
+  "category": "가족",
+  "text": "배우자와 함께한 첫 데이트 장소나 음식이 기억나시나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q116",
+  "category": "가족",
+  "text": "자녀에게 오늘 하루를 물어본다면 가장 먼저 무엇을 물어보고 싶으세요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q117",
+  "category": "가족",
+  "text": "가족 중 누군가와 서운했던 마음을 풀고 싶은 일이 있나요? 어떻게 풀고 싶으세요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q118",
+  "category": "가족",
+  "text": "부모님께 전화드릴 때 가장 먼저 묻는 안부는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q119",
+  "category": "가족",
+  "text": "오랜 벗과 함께한 학창 시절의 추억 중 가장 웃긴 일은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q120",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가에게 작은 선물을 주고 싶다면 무엇을 주고 싶으세요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q121",
+  "category": "가족",
+  "text": "손주와 함께 만들었던 가장 재미있는 추억은 무엇인가요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q122",
+  "category": "가족",
+  "text": "배우자와 함께 듣기 좋은 노래는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q123",
+  "category": "가족",
+  "text": "자녀가 어릴 때 가장 귀여웠던 말버릇이나 행동은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q124",
+  "category": "가족",
+  "text": "가족과 함께한 가장 평화로웠던 저녁 시간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q125",
+  "category": "가족",
+  "text": "부모님께서 가장 아끼시던 물건이나 옷이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q126",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가의 생일이나 기념일을 챙겼나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q127",
+  "category": "가족",
+  "text": "형제자매와 함께 나눠 먹었던 가장 맛있는 간식은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q128",
+  "category": "가족",
+  "text": "배우자와 함께한 가장 긴 여행은 어디였나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q129",
+  "category": "가족",
+  "text": "자녀에게 가장 먼저 알려주고 싶은 집안의 이야기는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q130",
+  "category": "가족",
+  "text": "오랜 친구에게 오늘 안부 인사를 전한다면 어떤 말을 하고 싶으세요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q131",
+  "category": "가족",
+  "text": "손주에게 가장 먼저 가르쳐주고 싶은 생활 습관은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q132",
+  "category": "가족",
+  "text": "가족과 함께 보내는 동지 무렵의 따뜻한 저녁은 어떤 모습인가요?",
+  "season": "동지"
+ },
+ {
+  "id": "Q133",
+  "category": "가족",
+  "text": "배우자가 아프거나 힘들 때 가장 먼저 챙겨주는 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q134",
+  "category": "가족",
+  "text": "자녀가 집을 떠났을 때 가장 그리웠던 것은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q135",
+  "category": "가족",
+  "text": "부모님과 함께한 가장 즐거웠던 소풍이나 나들이는 어디였나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q136",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가와 함께 웃었던 가장 최근의 일은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q137",
+  "category": "가족",
+  "text": "오랜 벗과 함께 다시 가보고 싶은 장소는 어디인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q138",
+  "category": "가족",
+  "text": "가족과 함께한 가장 맛있었던 명절 음식은 무엇인가요?",
+  "season": "추석"
+ },
+ {
+  "id": "Q139",
+  "category": "가족",
+  "text": "배우자와 함께한 가장 소중한 기념일은 언제인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q140",
+  "category": "가족",
+  "text": "자녀에게 가장 고마웠던 최근의 일은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q141",
+  "category": "가족",
+  "text": "손주가 가장 좋아하는 동화나 노래는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q142",
+  "category": "가족",
+  "text": "가족과 함께 보내는 하지 무렵의 긴 저녁 시간은 어떻게 보내시나요?",
+  "season": "하지"
+ },
+ {
+  "id": "Q143",
+  "category": "가족",
+  "text": "부모님께 가장 듣고 싶은 말씀은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q144",
+  "category": "가족",
+  "text": "오늘 가족 중 누군가에게 가장 먼저 전하고 싶은 따뜻한 말은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q145",
+  "category": "가족",
+  "text": "형제자매와 함께한 가장 즐거웠던 명절 놀이는 무엇이었나요?",
+  "season": "설"
+ },
+ {
+  "id": "Q146",
+  "category": "가족",
+  "text": "가족과 함께한 오늘 하루 중 가장 감사한 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q147",
+  "category": "감사",
+  "text": "오늘 아침에 눈을 뜨고 가장 먼저 감사했던 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q148",
+  "category": "감사",
+  "text": "오늘 마신 물 한 잔이 가장 고마웠던 순간은 언제였나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q149",
+  "category": "감사",
+  "text": "오늘 가장 따뜻했던 햇살에 감사한 마음이 들었던 순간은 언제였나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q150",
+  "category": "감사",
+  "text": "오늘 먹은 밥 한 끼 중 가장 고마웠던 반찬은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q151",
+  "category": "감사",
+  "text": "오늘 길에서 만난 낯선 사람의 작은 친절이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q152",
+  "category": "감사",
+  "text": "오늘 가장 조용하고 편안했던 시간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q153",
+  "category": "감사",
+  "text": "오늘 잠자리에 들기 전, 하루 동안 수고한 몸의 어느 곳에 가장 고마운 마음이 들었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q154",
+  "category": "감사",
+  "text": "오늘 비가 내린 뒤 맑아진 공기가 고맙게 느껴졌나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q155",
+  "category": "감사",
+  "text": "오늘 하루 중 가장 맛있게 마신 차나 커피는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q156",
+  "category": "감사",
+  "text": "오늘 집 안에서 유난히 고맙게 느껴진 물건은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q157",
+  "category": "감사",
+  "text": "오늘 하루 중 가장 기분 좋게 들었던 소리는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q158",
+  "category": "감사",
+  "text": "오늘 날씨가 가장 고마웠던 순간은 언제였나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q159",
+  "category": "감사",
+  "text": "오늘 입은 옷 중 몸이 가장 편안했던 옷은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q160",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 사람의 한마디는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q161",
+  "category": "감사",
+  "text": "오늘 아침에 일어나서 가장 먼저 본 풍경 중 고마웠던 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q162",
+  "category": "감사",
+  "text": "오늘 가장 따뜻했던 사람의 손길이 있나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q163",
+  "category": "감사",
+  "text": "오늘 먹은 과일 중 가장 맛있었던 것은 무엇인가요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q164",
+  "category": "감사",
+  "text": "오늘 하루 중 가장 시원했던 바람에 감사했던 순간은 언제였나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q165",
+  "category": "감사",
+  "text": "오늘 가장 편안하게 쉴 수 있었던 장소는 어디였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q166",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 전화나 문자는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q167",
+  "category": "감사",
+  "text": "오늘 먹은 간식 중 가장 맛있었던 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q168",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 자연의 모습은 무엇인가요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q169",
+  "category": "감사",
+  "text": "오늘 침대에 누웠을 때 가장 편안했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q170",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 가게나 식당의 친절은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q171",
+  "category": "감사",
+  "text": "오늘 가장 따뜻했던 햇살이 들어온 창가에 감사했나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q172",
+  "category": "감사",
+  "text": "오늘 몸이 보내 준 좋은 신호가 있었다면 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q173",
+  "category": "감사",
+  "text": "오늘 하루 중 가장 기분 좋게 마신 물 한 잔은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q174",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 가족의 모습은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q175",
+  "category": "감사",
+  "text": "오늘 특히 감사했던 작은 우연은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q176",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 책이나 글 한 줄은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q177",
+  "category": "감사",
+  "text": "오늘 들은 음악 중 마음이 가장 편안해진 곡은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q178",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 계절의 향기는 무엇인가요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q179",
+  "category": "감사",
+  "text": "오늘 이불 속이 가장 따뜻하게 느껴진 순간은 언제였나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q180",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 이웃의 인사가 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q181",
+  "category": "감사",
+  "text": "오늘 하루 중 가장 맛있게 먹은 아침 식사에 감사했나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q182",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 맑은 하늘은 언제 보셨나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q183",
+  "category": "감사",
+  "text": "오늘 신은 신발 중 발이 가장 편안했던 신발은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q184",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 친구의 안부는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q185",
+  "category": "감사",
+  "text": "오늘 가장 따뜻했던 국 한 그릇에 감사했나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q186",
+  "category": "감사",
+  "text": "오늘 가장 달게 잔 잠은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q187",
+  "category": "감사",
+  "text": "오늘 본 꽃이나 나무 중 마음이 가장 환해진 것은 무엇인가요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q188",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 햇살 아래 산책은 언제였나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q189",
+  "category": "감사",
+  "text": "오늘 앉았던 의자 중 가장 편안했던 자리는 어디였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q190",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 비 오는 소리는 언제 들으셨나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q191",
+  "category": "감사",
+  "text": "오늘 가장 따뜻했던 사람의 미소에 감사했나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q192",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 저녁 식사는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q193",
+  "category": "감사",
+  "text": "오늘 특히 감사했던 맑은 공기는 어디에서 마셨나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q194",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 손주의 웃음은 언제 보셨나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q195",
+  "category": "감사",
+  "text": "오늘 목욕이나 샤워를 하며 가장 개운했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q196",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 달빛이나 별빛은 언제 보셨나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q197",
+  "category": "감사",
+  "text": "오늘 마신 따뜻한 차 한 잔이 가장 고마웠던 순간은 언제였나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q198",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 점심 식사는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q199",
+  "category": "감사",
+  "text": "오늘 특히 감사했던 작은 선물이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q200",
+  "category": "감사",
+  "text": "봄비가 내린 뒤 공기가 맑아졌다고 느낀 순간이 있었나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q201",
+  "category": "감사",
+  "text": "오늘 가장 편안했던 낮잠에 감사했나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q202",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 배우자의 한마디는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q203",
+  "category": "감사",
+  "text": "오늘 가장 따뜻했던 햇살 아래 앉았던 자리는 어디였나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q204",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 가을 단풍은 어디에서 보셨나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q205",
+  "category": "감사",
+  "text": "오늘 특히 감사했던 건강검진 결과나 소식이 있나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q206",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 시원한 그늘은 어디였나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q207",
+  "category": "감사",
+  "text": "오늘 저녁 시간 중 가장 편안했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q208",
+  "category": "감사",
+  "text": "설날에 주고받은 인사 중 가장 마음에 남은 한마디는 무엇이었나요?",
+  "season": "설"
+ },
+ {
+  "id": "Q209",
+  "category": "감사",
+  "text": "오늘 가장 따뜻했던 사람의 격려에 감사했나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q210",
+  "category": "감사",
+  "text": "추석 보름달을 보며 어떤 소원을 비셨나요?",
+  "season": "추석"
+ },
+ {
+  "id": "Q211",
+  "category": "감사",
+  "text": "오늘 특히 감사했던 작은 성취는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q212",
+  "category": "감사",
+  "text": "입춘 무렵, 봄이 가까워졌다고 느낀 순간은 언제였나요?",
+  "season": "입춘"
+ },
+ {
+  "id": "Q213",
+  "category": "감사",
+  "text": "오늘 아침 식탁에서 가장 편안했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q214",
+  "category": "감사",
+  "text": "하지의 긴 낮 시간을 어떻게 보내셨나요?",
+  "season": "하지"
+ },
+ {
+  "id": "Q215",
+  "category": "감사",
+  "text": "오늘 누군가의 손을 잡거나 다정한 손길을 느낀 순간이 있었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q216",
+  "category": "감사",
+  "text": "추분 무렵의 선선한 바람을 가장 기분 좋게 느낀 순간은 언제였나요?",
+  "season": "추분"
+ },
+ {
+  "id": "Q217",
+  "category": "감사",
+  "text": "동지의 긴 밤을 따뜻하게 보낸 방법이 있나요?",
+  "season": "동지"
+ },
+ {
+  "id": "Q218",
+  "category": "감사",
+  "text": "오늘 특히 고마웠던 사람의 배려 한 가지는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q219",
+  "category": "감사",
+  "text": "오늘 하루를 마무리하며 가장 먼저 감사하고 싶은 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q220",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 보람을 느꼈던 일은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q221",
+  "category": "재무·일",
+  "text": "요즘 가계부를 쓸 때 가장 먼저 적는 항목은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q222",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 아깝지 않았던 작은 지출은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q223",
+  "category": "재무·일",
+  "text": "일할 때 가장 집중이 잘 되는 시간은 언제인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q224",
+  "category": "재무·일",
+  "text": "요즘 돈을 쓸 때 가장 먼저 생각하는 기준은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q225",
+  "category": "재무·일",
+  "text": "오늘 하루 중 기분 좋게 마친 일은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q226",
+  "category": "재무·일",
+  "text": "후배에게 가장 먼저 알려주고 싶은 일의 기본은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q227",
+  "category": "재무·일",
+  "text": "요즘 저축을 할 때 가장 기분이 좋은 순간은 언제인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q228",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 칭찬받고 싶었던 일은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q229",
+  "category": "재무·일",
+  "text": "일하면서 가장 뿌듯했던 칭찬 한마디는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q230",
+  "category": "재무·일",
+  "text": "요즘 지출을 줄이기 위해 가장 먼저 실천하는 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q231",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 배우고 싶었던 새로운 것은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q232",
+  "category": "재무·일",
+  "text": "돈을 모을 때 가장 도움이 되는 나만의 습관은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q233",
+  "category": "재무·일",
+  "text": "일할 때 가장 먼저 챙기는 준비물은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q234",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 잘한 결정은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q235",
+  "category": "재무·일",
+  "text": "후배가 실수를 했을 때 가장 먼저 해주는 말은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q236",
+  "category": "재무·일",
+  "text": "요즘 가장 아끼고 싶은 물건이나 공간은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q237",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 즐겁게 일했던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q238",
+  "category": "재무·일",
+  "text": "일하면서 가장 기억에 남는 고마운 동료는 누구인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q239",
+  "category": "재무·일",
+  "text": "요즘 용돈이나 생활비를 쓸 때 가장 기분 좋은 용도는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q240",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 먼저 해결하고 싶었던 일은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q241",
+  "category": "재무·일",
+  "text": "후배에게 가장 들려주고 싶은 실패담은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q242",
+  "category": "재무·일",
+  "text": "요즘 가장 보람을 느끼는 작은 일은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q243",
+  "category": "재무·일",
+  "text": "일할 때 가장 도움이 되는 나만의 노하우는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q244",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 절약했다고 느낀 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q245",
+  "category": "재무·일",
+  "text": "요즘 가장 배우고 싶은 기술이나 공부는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q246",
+  "category": "재무·일",
+  "text": "돈을 쓸 때 가장 후회하지 않는 경우는 언제인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q247",
+  "category": "재무·일",
+  "text": "오늘 특히 감사했던 일의 결과는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q248",
+  "category": "재무·일",
+  "text": "후배가 가장 어려워할 때 가장 먼저 해주는 조언은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q249",
+  "category": "재무·일",
+  "text": "요즘 가장 든든하게 느껴지는 저축이나 준비는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q250",
+  "category": "재무·일",
+  "text": "일하면서 가장 중요하게 생각하는 약속은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q251",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 기분 좋게 받은 칭찬은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q252",
+  "category": "재무·일",
+  "text": "요즘 가장 관심 있게 보는 경제 소식은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q253",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 뿌듯했던 작은 완성은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q254",
+  "category": "재무·일",
+  "text": "후배에게 가장 먼저 보여주고 싶은 성실함은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q255",
+  "category": "재무·일",
+  "text": "요즘 가장 아끼는 물건을 오래 쓰는 나만의 방법은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q256",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 배우고 싶었던 사람의 모습은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q257",
+  "category": "재무·일",
+  "text": "일할 때 가장 먼저 정리하는 책상이나 자료는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q258",
+  "category": "재무·일",
+  "text": "요즘 가장 기분 좋게 쓰는 돈은 무엇에 쓸 때인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q259",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 잘 마무리한 일은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q260",
+  "category": "재무·일",
+  "text": "후배에게 가장 들려주고 싶은 성공의 비결은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q261",
+  "category": "재무·일",
+  "text": "요즘 가장 준비하고 싶은 노후의 취미는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q262",
+  "category": "재무·일",
+  "text": "일하면서 가장 기억에 남는 따뜻한 손님은 누구인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q263",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 절약한 음식이나 물건은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q264",
+  "category": "재무·일",
+  "text": "요즘 가장 배우고 싶은 외국어나 공부는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q265",
+  "category": "재무·일",
+  "text": "돈을 모을 때 가장 먼저 세우는 목표는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q266",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 보람을 느낀 도움은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q267",
+  "category": "재무·일",
+  "text": "후배가 가장 궁금해할 것 같은 나의 일 이야기는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q268",
+  "category": "재무·일",
+  "text": "요즘 가장 든든하게 느껴지는 건강이나 생활 준비는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q269",
+  "category": "재무·일",
+  "text": "일할 때 가장 먼저 확인하는 일정이나 메모는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q270",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 기분 좋게 쓴 돈은 무엇에 썼나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q271",
+  "category": "재무·일",
+  "text": "요즘 가장 관심 있게 배우는 새로운 도구는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q272",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 뿌듯했던 회의나 대화는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q273",
+  "category": "재무·일",
+  "text": "후배에게 가장 먼저 알려주고 싶은 시간 관리 방법은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q274",
+  "category": "재무·일",
+  "text": "요즘 가장 아끼고 싶은 계절의 물건은 무엇인가요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q275",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 잘한 작은 선택은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q276",
+  "category": "재무·일",
+  "text": "일하면서 가장 기억에 남는 가장 큰 보람은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q277",
+  "category": "재무·일",
+  "text": "요즘 가장 준비하고 싶은 여행이나 나들이는 어디인가요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q278",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 기분 좋게 마친 약속은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q279",
+  "category": "재무·일",
+  "text": "후배에게 가장 들려주고 싶은 나의 첫 직장 이야기는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q280",
+  "category": "재무·일",
+  "text": "오늘 가장 기억에 남거나 가장 인상 깊었던 일은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q281",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 배우고 싶었던 책이나 강의는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q282",
+  "category": "재무·일",
+  "text": "돈을 쓸 때 가장 먼저 가족을 생각하게 되는 경우는 언제인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q283",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 보람을 느낀 칭찬은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q284",
+  "category": "재무·일",
+  "text": "후배에게 가장 먼저 알려주고 싶은 고객을 대하는 마음은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q285",
+  "category": "재무·일",
+  "text": "요즘 가장 든든하게 느껴지는 나의 경험은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q286",
+  "category": "재무·일",
+  "text": "일할 때 가장 먼저 챙기는 건강 습관은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q287",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 기분 좋게 받은 감사는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q288",
+  "category": "재무·일",
+  "text": "요즘 가장 배우고 싶은 손재주나 취미는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q289",
+  "category": "재무·일",
+  "text": "오늘 하루 중 가장 잘 정리한 물건이나 서류는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q290",
+  "category": "재무·일",
+  "text": "후배에게 가장 들려주고 싶은 나의 가장 큰 실수는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q291",
+  "category": "재무·일",
+  "text": "요즘 가장 준비하고 싶은 가족을 위한 선물은 무엇인가요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q292",
+  "category": "재무·일",
+  "text": "내일 가장 먼저 하고 싶은 일은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q293",
+  "category": "추억·영감",
+  "text": "어린 시절 가장 좋아했던 간식은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q294",
+  "category": "추억·영감",
+  "text": "오늘 산책길에서 가장 기분 좋게 들었던 새소리는 무엇이었나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q295",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 놀이터나 골목은 어디였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q296",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 하늘의 색은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q297",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 동화나 이야기는 무엇이었나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q298",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 TV나 라디오의 한마디는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q299",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 계절은 무엇이었나요? 그 이유는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q300",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 사진으로 남기고 싶었던 장면은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q301",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 학교 급식은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q302",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 영감을 준 노래는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q303",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 장난감은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q304",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 편해졌던 산책길은 어디였나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q305",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 선생님은 누구였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q306",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 기억하고 싶은 냄새는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q307",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 비 오는 날은 언제였나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q308",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 예뻤던 구름의 모습은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q309",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 운동이나 놀이는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q310",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 향기는 무엇이었나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q311",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 영화나 드라마는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q312",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 가보고 싶었던 가까운 공원은 어디인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q313",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 생일 선물은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q314",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 따뜻해졌던 풍경은 무엇이었나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q315",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 과목은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q316",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 적어두고 싶었던 짧은 메모는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q317",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 소풍 장소는 어디였나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q318",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 책의 제목은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q319",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 겨울 놀이는 무엇이었나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q320",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 영감을 준 사람의 이야기는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q321",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 여름 방학은 어떻게 보내셨나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q322",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 설렜던 순간은 언제였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q323",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 노래는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q324",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 그리고 싶었던 풍경은 무엇이었나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q325",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 명절 음식은 무엇이었나요?",
+  "season": "추석"
+ },
+ {
+  "id": "Q326",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 오래된 물건은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q327",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 친구는 누구였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q328",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 듣고 싶었던 옛날 노래는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q329",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 눈 오는 날은 언제였나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q330",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 편안해졌던 장소는 어디였나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q331",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 봄꽃은 무엇이었나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q332",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 들려주고 싶은 오늘의 작은 이야기는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q333",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 가을 단풍은 어디에서 보셨나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q334",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 산책길의 소리는 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q335",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 여름 과일은 무엇이었나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q336",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 영감을 준 계절의 변화는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q337",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 설날 풍경은 무엇이었나요?",
+  "season": "설"
+ },
+ {
+  "id": "Q338",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 따뜻해졌던 이웃의 모습은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q339",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 가을 열매는 무엇이었나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q340",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 사진으로 남기고 싶었던 사람의 모습은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q341",
+  "category": "추억·영감",
+  "text": "어릴 때 입춘 무렵이면 봄이 온다고 느꼈던 순간은 언제였나요?",
+  "season": "입춘"
+ },
+ {
+  "id": "Q342",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 저녁 하늘은 어떤 색이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q343",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 겨울 간식은 무엇이었나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q344",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 오래 보고 싶었던 풍경은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q345",
+  "category": "추억·영감",
+  "text": "어릴 때 하지 무렵의 긴 하루를 어떻게 보내셨나요?",
+  "season": "하지"
+ },
+ {
+  "id": "Q346",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 설렜던 여행 계획은 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q347",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 가을 운동회는 어떤 기억인가요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q348",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 영감을 준 길가의 간판이나 글귀는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q349",
+  "category": "추억·영감",
+  "text": "어릴 때 추분 무렵의 선선한 바람은 어떤 느낌이었나요?",
+  "season": "추분"
+ },
+ {
+  "id": "Q350",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 산의 모습은 무엇이었나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q351",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 바다 여행은 어디였나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q352",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 쓰고 싶었던 편지의 받는 사람은 누구인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q353",
+  "category": "추억·영감",
+  "text": "어릴 때 동지의 긴 밤을 어떻게 보내셨나요?",
+  "season": "동지"
+ },
+ {
+  "id": "Q354",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 편안해졌던 차 한 잔은 언제 마셨나요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q355",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 겨울 방학은 어떻게 보내셨나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q356",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 영감을 준 꽃의 향기는 무엇이었나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q357",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 봄 소풍은 어디였나요?",
+  "season": "봄"
+ },
+ {
+  "id": "Q358",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음에 남았던 강의나 이야기는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q359",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 여름 밤의 소리는 무엇이었나요?",
+  "season": "여름"
+ },
+ {
+  "id": "Q360",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 그리고 싶었던 사람의 얼굴은 누구인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q361",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 기억에 남는 가을 운동회의 점심은 무엇이었나요?",
+  "season": "가을"
+ },
+ {
+  "id": "Q362",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 마음이 따뜻해졌던 오래된 노래는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q363",
+  "category": "추억·영감",
+  "text": "어릴 때 가장 좋아했던 겨울 아침의 풍경은 무엇이었나요?",
+  "season": "겨울"
+ },
+ {
+  "id": "Q364",
+  "category": "추억·영감",
+  "text": "오늘 하루 중 가장 자랑스러웠던 나의 한 가지는 무엇인가요?",
+  "season": "사계절"
+ },
+ {
+  "id": "Q365",
+  "category": "추억·영감",
+  "text": "오늘 하루를 한 줄로 정리한다면 어떤 문장으로 남기고 싶으세요?",
+  "season": "사계절"
+ }
+];
+
+// 계절·날짜 매핑: 명절·절기 질문은 해당 무렵에, 계절 질문은 그 계절 안에 고르게,
+// 사계절 질문은 카테고리를 번갈아 나머지 날에 배치한다. 365개 전부 1년에 한 번씩.
+const ANCHOR_DAYS = {
+  '입춘': [34, 35, 37],            // 2월 4일 무렵
+  '설': [44, 47, 48, 49, 52],      // 2월 중순 설 연휴 무렵
+  '하지': [170, 172, 174],         // 6월 21일 무렵
+  '추분': [263, 265],              // 9월 23일 무렵
+  '추석': [267, 268, 269, 272, 275], // 9월 말 추석 연휴 무렵
+  '동지': [354, 356, 358, 360],    // 12월 22일 무렵
+};
+const SEASON_WINDOWS = {
+  '봄': [60, 151], '여름': [152, 243], '가을': [244, 334],
+  '겨울': [335, 365 + 59], // 12월~다음 해 2월 (365를 넘으면 연초로 감음)
+};
+function buildQuestionSchedule() {
+  const schedule = new Array(365).fill(null);
+  const place = (day, q) => { schedule[((day - 1) % 365 + 365) % 365] = q; };
+  const free = (day) => !schedule[((day - 1) % 365 + 365) % 365];
+  Object.entries(ANCHOR_DAYS).forEach(([season, days]) => {
+    QUESTIONS_365.filter((q) => q.season === season).forEach((q, i) => place(days[i % days.length] + Math.floor(i / days.length), q));
+  });
+  Object.entries(SEASON_WINDOWS).forEach(([season, [start, end]]) => {
+    const qs = QUESTIONS_365.filter((q) => q.season === season);
+    qs.forEach((q, i) => {
+      let day = Math.round(start + ((end - start) * (i + 0.5)) / qs.length);
+      while (!free(day)) day += 1;
+      place(day, q);
+    });
+  });
+  const byCategory = {};
+  QUESTIONS_365.filter((q) => q.season === '사계절').forEach((q) => { (byCategory[q.category] = byCategory[q.category] || []).push(q); });
+  const queues = Object.values(byCategory);
+  const rest = [];
+  for (let i = 0; rest.length < QUESTIONS_365.filter((q) => q.season === '사계절').length; i += 1) {
+    queues.forEach((queue) => { if (queue[i]) rest.push(queue[i]); });
+  }
+  let r = 0;
+  for (let day = 1; day <= 365; day += 1) if (free(day)) { place(day, rest[r]); r += 1; }
+  return schedule;
+}
+const QUESTION_SCHEDULE = buildQuestionSchedule();
+function questionForDate(date = new Date()) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const day = Math.floor((date - start) / 86400000); // 1~366
+  return QUESTION_SCHEDULE[(Math.min(day, 365) - 1) % 365];
+}
+const EXCITEMENT_QUESTION = '요즘 마음을 설레게 하는 것이 있다면, 오늘 그것은 무엇이었습니까?';
+const GRATITUDE_HINTS = [
+  { label: '🏡 가족', prompt: '가족 중 오늘 고마웠던 사람은 누구였나요?' },
+  { label: '🌿 건강', prompt: '오늘 몸이 가볍게 느껴진 순간이 있었나요?' },
+  { label: '☕ 친구들과의 교우', prompt: '친구와 웃으며 나눈 이야기가 있었나요?' },
+  { label: '☀️ 햇빛·자연 경관', prompt: '오늘 날씨의 햇빛이나 자연 경관 중 마음에 남은 장면은요?' },
+  { label: '💧 운동의 땀', prompt: '운동하고 땀 흘린 뒤 개운했던 기분은 어땠나요?' },
+  { label: '🎨 취미의 웃음', prompt: '취미를 즐기며 웃었던 순간이 있었나요?' },
+];
+const EMOTIONAL_COPY = {
+  onboarding: '하루하루의 작은 기록이 사진과 함께 차곡차곡 쌓이면, 나중에 꺼내 볼 때마다 따뜻한 추억이 됩니다. 지나가는 생각 하나도 다른 기록과 이어져, 언젠가 책이나 강의의 씨앗이 될 수 있습니다.',
+  memoryVideo: '이번 주 당신의 사진과 일기를 모아, 잔잔한 음악과 함께 짧은 추억 영상을 만들어 드릴게요. 만들고 싶을 때만, 원하는 사진만 골라서 만듭니다. 영상은 이 기기 안에서만 만들어집니다.',
+  pictureBook: '이번 달 당신의 기록과 사진으로, 아날로그 수채화 그림책을 만들어 보시겠습니까? 표지와 장면, 글귀를 미리 보여 드리고, 빼고 싶은 장면은 골라 빼실 수 있습니다. 천천히 구경만 하셔도 좋습니다.',
+};
+
+// --- health.js ---
+// 건강 화면 도우미: 운동 종류·시간, 혈압 구간 판정 (진단이 아니라 기록 안내)
+const EXERCISE_TYPES = ['산책(걷기)', '근력(헬스)', '등산', '요가·필라테스', '수영', '러닝', '축구', '골프', '자전거', '배드민턴', '테니스', '탁구', '유산소', '기타'];
+function bpVerdict(systolic, diastolic) {
+  const s = Number(systolic), d = Number(diastolic);
+  if (s >= 140 || d >= 90) return { zone: 'danger', label: '빨강 · 위험 구간', note: '오늘은 무리하지 마시고, 반복되면 병원 상담을 권합니다. (진단이 아니라 기록 안내입니다)' };
+  if (s >= 120 || d >= 80) return { zone: 'amber', label: '호박색 · 주의 구간', note: '정상보다 조금 높아요. 쉬면서 다시 재 보세요. (진단이 아니라 기록 안내입니다)' };
+  return { zone: 'green', label: '초록 · 정상 구간', note: '정상 범위(<120/80)에 있어요. (진단이 아니라 기록 안내입니다)' };
+}
+// XY축 좌표: x=수축기 80~180, y=이완기 40~120
+function bpPoint(systolic, diastolic, width = 320, height = 200) {
+  const x = Math.min(width, Math.max(0, ((Number(systolic) - 80) / 100) * width));
+  const y = height - Math.min(height, Math.max(0, ((Number(diastolic) - 40) / 80) * height));
+  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+}
+const THEMES = [
+  { id: 'morning', label: '아침', preview: 'linear-gradient(160deg,#fdf3d8,#e8f0dc)' },
+  { id: 'day', label: '낮', preview: 'linear-gradient(160deg,#eaf3fb,#fdf8ec)' },
+  { id: 'sunset', label: '노을', preview: 'linear-gradient(160deg,#f9e2c8,#f3c6a5 55%,#d98a5a)' },
+  { id: 'night', label: '밤(저녁)', preview: 'linear-gradient(160deg,#3a2c22,#241a12)' },
+];
+const normalizeTheme = (t) => ({ light: 'day', dark: 'night' }[t] || (THEMES.some((x) => x.id === t) ? t : 'sunset'));
+
+// --- drive-backup.js ---
+// Google Drive 자동 백업 구조 (정식 앱용) — OAuth drive.file 최소 권한만 사용한다.
+// 원칙: 앱이 만든 파일에만 접근(drive.file), 선택한 데이터 종류만, 동의 철회 시 즉시 중단.
+// 테스트 단계에서는 클라이언트 ID가 아직 없어 실제 업로드 대신 마크다운 복사·내보내기를 쓴다.
+const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_BACKUP_DESIGN = {
+  scope: GOOGLE_DRIVE_SCOPE,
+  folder: '노을마루의 일기 백업',
+  fileNaming: 'noeulmaru-YYYY-MM-DD.md / noeulmaru-backup-YYYY-MM-DD.json',
+  trigger: '일기 저장 후 선택한 종류만 자동 백업 (Wi-Fi에서만 옵션)',
+  revoke: '설정에서 연결 해제 시 토큰 폐기, 이미 올린 파일은 사용자 Drive에 남음',
+};
+function todayMarkdown(entries = [], date) {
+  const rows = entries.filter((e) => !date || e.date === date);
+  return rows.length ? markdownBundle(rows) : '';
+}
+async function uploadToDrive({ clientId, accessToken, name, content, mime = 'text/markdown' } = {}) {
+  if (!clientId || !accessToken) return { ok: false, reason: '정식 앱 Google 로그인 연결이 아직 설정되지 않았습니다. 지금은 마크다운 복사·내보내기를 이용해 주세요.' };
+  const form = new FormData();
+  form.append('metadata', new Blob([JSON.stringify({ name })], { type: 'application/json' }));
+  form.append('file', new Blob([content], { type: mime }));
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'POST', headers: { Authorization: `Bearer ${accessToken}` }, body: form,
+  });
+  return { ok: res.ok, status: res.status };
+}
+
+// --- app.js ---
+
+const app = document.querySelector('#app');
+const esc = (v = '') => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let currentDraft = null;
+
+function toast(message, ms = 3200) {
+  document.querySelector('.toast')?.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = message;
+  document.body.append(el);
+  setTimeout(() => el.remove(), ms);
+}
+
+function shell(screen, body) {
+  const nav = [
+    ['home', '오늘'],
+    ['health', '건강'],
+    ['write', '일기'],
+    ['gratitude', '감사'],
+    ['settings', '설정'],
+  ];
+  app.innerHTML = `
+    <header><h1>${esc(screen.title)}</h1></header>
+    <main><p class="muted">${esc(screen.purpose)}</p>${body}</main>
+    <nav class="bottom" aria-label="주요 화면">
+      ${nav.map(([slug, label]) => {
+        const icons = {
+          home: '<svg width="22" height="20" viewBox="0 0 24 22" aria-hidden="true"><polygon points="12,1 2,9 22,9" fill="#d96b4d"/><rect x="4" y="10" width="3.5" height="9" rx="1" fill="#4caf50"/><rect x="10.25" y="10" width="3.5" height="9" rx="1" fill="#f5a623"/><rect x="16.5" y="10" width="3.5" height="9" rx="1" fill="#8e6bc8"/><rect x="2" y="19.5" width="20" height="2" rx="1" fill="#8b5a2b"/></svg>',
+          health: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="12" height="2.5" rx="1" fill="#2e7d4f"/><rect x="5.5" y="5" width="9" height="10" fill="#a5d6a7" stroke="#2e7d4f" stroke-width="1.2"/><rect x="4" y="15.5" width="12" height="2.5" rx="1" fill="#2e7d4f"/></svg>',
+          write: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1.5 2,8 18,8" fill="#d96b4d"/><rect x="4.5" y="8.5" width="11" height="2" rx="0.8" fill="#c47d00"/><rect x="6" y="10.5" width="8" height="6.5" fill="#ffe082" stroke="#c47d00" stroke-width="1.1"/><rect x="4.5" y="17" width="11" height="2" rx="0.8" fill="#c47d00"/></svg>',
+          gratitude: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="12" height="2.5" rx="1" fill="#6a42a8"/><rect x="5.5" y="5" width="9" height="10" fill="#d1c4e9" stroke="#6a42a8" stroke-width="1.2"/><rect x="4" y="15.5" width="12" height="2.5" rx="1" fill="#6a42a8"/></svg>',
+          settings: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M15.7 4.3l-1.6 1.6M5.9 14.1l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        };
+        return `<a href="#/${slug}" ${slug === screen.slug ? 'aria-current="page"' : ''}>${icons[slug] || ''}<span>${label}</span></a>`;
+      }).join('')}
+    </nav>`;
+}
+
+const adSlot = (subscription = false) => subscription ? '' : `<section class="ad-wrap" aria-label="광고 영역"><div class="ad-label">광고</div><div class="ad-slot">광고 자리<br><button type="button" data-ad-link>광고 보기</button></div></section>`;
+function bindAd() {
+  app.querySelector('[data-ad-link]')?.addEventListener('click', () => {
+    if (window.confirm('광고로 이동합니다. 이동할까요?')) toast('연결된 광고가 아직 없습니다.');
+  });
+}
+function applyFont(size) {
+  document.documentElement.style.setProperty('--font-size', `${size}px`);
+  document.documentElement.style.setProperty('--small-size', `${Number(size) >= 24 ? 21 : 18}px`);
+}
+const displayPlace = (place = '') => {
+  const match = String(place).match(/^(.*?\S+(?:동|읍|면))(?:\s|$)/);
+  return match ? match[1] : String(place).split(' ')[0];
+};
+const list = (rows, render, empty = '아직 기록이 없습니다.') =>
+  rows.length ? rows.map(render).join('') : `<p class="muted">${empty}</p>`;
+
+
+async function renderHome(screen) {
+  const today = todayKey();
+  const [entries, health, recordDays, onboarded] = await Promise.all([
+    getByDate('entries', today), getByDate('healthLogs', today), countRecordDays(), getSetting('onboarded', false),
+  ]);
+  if (!onboarded) return renderOnboarding(screenBySlug('onboarding'));
+  const hasHealth = health.length > 0;
+  const hasDiary = entries.some((e) => e.type !== 'gratitude');
+  const hasGrat = entries.some((e) => e.type === 'gratitude');
+  shell(screen, `
+    <section class="card" style="padding:14px 12px 16px">
+      <h2 style="text-align:center;margin-bottom:4px">노을마루 일기의 집</h2>
+      <p class="hint" style="text-align:center;margin-top:0">지붕과 세 기둥을 눌러 오늘의 기록을 세워 보세요</p>
+      <div style="position:relative;width:100%;max-width:440px;margin:0 auto">
+      <svg viewBox="0 0 340 286" style="width:100%;max-width:440px;display:block;margin:0 auto" role="img" aria-label="건강, 오늘, 감사의 세 기둥 위에 세워진 일기의 집">
+        <defs>
+          <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e77c5f"/>
+            <stop offset="100%" stop-color="#c45136"/>
+          </linearGradient>
+          <linearGradient id="p1Grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#b7e4c7"/>
+            <stop offset="50%" stop-color="#eefaf0"/>
+            <stop offset="100%" stop-color="#b7e4c7"/>
+          </linearGradient>
+          <linearGradient id="p2Grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffe082"/>
+            <stop offset="50%" stop-color="#fff9e6"/>
+            <stop offset="100%" stop-color="#ffe082"/>
+          </linearGradient>
+          <linearGradient id="p3Grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#d1c4e9"/>
+            <stop offset="50%" stop-color="#f5f0fc"/>
+            <stop offset="100%" stop-color="#d1c4e9"/>
+          </linearGradient>
+        </defs>
+        
+          <polygon points="170,10 14,92 326,92" fill="url(#roofGrad)" stroke="#a33f28" stroke-width="2" stroke-linejoin="round"/>
+          <text x="170" y="56" font-size="22" font-weight="800" text-anchor="middle" fill="#ffffff">🏡 일기</text>
+          <text x="170" y="77" font-size="11.5" font-weight="600" text-anchor="middle" fill="#fff0e8">세 기둥이 모여 지어지는 나의 집</text>
+        
+        <rect x="26" y="92" width="288" height="12" rx="4" fill="#8b5a2b"/>
+
+        
+          <rect x="38" y="106" width="76" height="10" rx="3" fill="${hasHealth ? '#2e7d4f' : '#6bbf8a'}"/>
+          <rect x="44" y="116" width="64" height="114" fill="url(#p1Grad)" stroke="${hasHealth ? '#2e7d4f' : '#8fd1a6'}" stroke-width="${hasHealth ? 2 : 1.5}"/>
+          <line x1="55" y1="118" x2="55" y2="228" stroke="rgba(46,125,79,0.18)" stroke-width="1.5"/>
+          <line x1="97" y1="118" x2="97" y2="228" stroke="rgba(46,125,79,0.18)" stroke-width="1.5"/>
+          <rect x="38" y="230" width="76" height="10" rx="3" fill="${hasHealth ? '#2e7d4f' : '#6bbf8a'}"/>
+          <text x="76" y="135" font-size="10.5" font-weight="700" text-anchor="middle" fill="#2e7d4f">기둥 1</text>
+          <text x="76" y="158" font-size="16" font-weight="800" text-anchor="middle" fill="#164a2c">🌿 건강</text>
+          <text x="76" y="180" font-size="9.8" text-anchor="middle" fill="#2d5a3f">건강해야 내일도</text>
+          <text x="76" y="194" font-size="9.8" text-anchor="middle" fill="#2d5a3f">일기를 씁니다</text>
+          <text x="76" y="218" font-size="11" font-weight="800" text-anchor="middle" fill="${hasHealth ? '#1b5e20' : '#2e7d4f'}">${hasHealth ? '✓ 완료' : '기록하기 →'}</text>
+        
+
+        
+          <rect x="132" y="106" width="76" height="10" rx="3" fill="${hasDiary ? '#c47d00' : '#e0b043'}"/>
+          <rect x="138" y="116" width="64" height="114" fill="url(#p2Grad)" stroke="${hasDiary ? '#c47d00' : '#f2cc66'}" stroke-width="${hasDiary ? 2 : 1.5}"/>
+          <line x1="149" y1="118" x2="149" y2="228" stroke="rgba(196,125,0,0.18)" stroke-width="1.5"/>
+          <line x1="191" y1="118" x2="191" y2="228" stroke="rgba(196,125,0,0.18)" stroke-width="1.5"/>
+          <rect x="132" y="230" width="76" height="10" rx="3" fill="${hasDiary ? '#c47d00' : '#e0b043'}"/>
+          <text x="170" y="135" font-size="10.5" font-weight="700" text-anchor="middle" fill="#a36500">기둥 2</text>
+          <text x="170" y="158" font-size="16" font-weight="800" text-anchor="middle" fill="#5c3a00">✍️ 오늘</text>
+          <text x="170" y="180" font-size="9.8" text-anchor="middle" fill="#704e10">오늘이 쌓여</text>
+          <text x="170" y="194" font-size="9.8" text-anchor="middle" fill="#704e10">일기가 됩니다</text>
+          <text x="170" y="218" font-size="11" font-weight="800" text-anchor="middle" fill="${hasDiary ? '#8c5200' : '#a36500'}">${hasDiary ? '✓ 완료' : '기록하기 →'}</text>
+        
+
+        
+          <rect x="226" y="106" width="76" height="10" rx="3" fill="${hasGrat ? '#6a42a8' : '#9b7ed0'}"/>
+          <rect x="232" y="116" width="64" height="114" fill="url(#p3Grad)" stroke="${hasGrat ? '#6a42a8' : '#bea8e6'}" stroke-width="${hasGrat ? 2 : 1.5}"/>
+          <line x1="243" y1="118" x2="243" y2="228" stroke="rgba(106,66,168,0.18)" stroke-width="1.5"/>
+          <line x1="285" y1="118" x2="285" y2="228" stroke="rgba(106,66,168,0.18)" stroke-width="1.5"/>
+          <rect x="226" y="230" width="76" height="10" rx="3" fill="${hasGrat ? '#6a42a8' : '#9b7ed0'}"/>
+          <text x="264" y="135" font-size="10.5" font-weight="700" text-anchor="middle" fill="#6a42a8">기둥 3</text>
+          <text x="264" y="158" font-size="16" font-weight="800" text-anchor="middle" fill="#3b1e75">🙏 감사</text>
+          <text x="264" y="180" font-size="9.8" text-anchor="middle" fill="#503585">감사하기 위해</text>
+          <text x="264" y="194" font-size="9.8" text-anchor="middle" fill="#503585">일기를 씁니다</text>
+          <text x="264" y="218" font-size="11" font-weight="800" text-anchor="middle" fill="${hasGrat ? '#4a238a' : '#6a42a8'}">${hasGrat ? '✓ 완료' : '기록하기 →'}</text>
+        
+
+        <rect x="20" y="242" width="300" height="32" rx="8" fill="#efe9e0" stroke="#cbbba6" stroke-width="1.5"/>
+        <text x="170" y="262" font-size="11.5" font-weight="700" text-anchor="middle" fill="#5a4632">${today} · 건강·오늘·감사의 주춧돌</text>
+      </svg>
+      <a href="#/write" aria-label="지붕 일기 쓰기로 이동" style="position:absolute;left:5%;top:3%;width:90%;height:31%;display:block;z-index:2"></a>
+      <a href="#/health" aria-label="기둥 1 건강 체크로 이동" style="position:absolute;left:10%;top:36%;width:24%;height:48%;display:block;z-index:2"></a>
+      <a href="#/write" aria-label="기둥 2 오늘 일기 쓰기로 이동" style="position:absolute;left:38%;top:36%;width:24%;height:48%;display:block;z-index:2"></a>
+      <a href="#/gratitude" aria-label="기둥 3 밤 3가지 감사로 이동" style="position:absolute;left:66%;top:36%;width:24%;height:48%;display:block;z-index:2"></a>
+      </div>
+    </section>
+    ${recordDays >= 5
+      ? `<a class="card" href="#/draft" style="display:block;color:inherit;text-decoration:none"><h2>오늘 일기 초안이 준비됐어요</h2><p>사실만 모아 둔 초안을 확인하고, 마음에 들 때만 확정하세요.</p><strong>초안 보러 가기</strong></a>`
+      : `<section class="card"><h2>자동 일기 초안</h2><p>초안까지 ${5 - recordDays}일 남았어요. (기록 ${recordDays}일)</p><p class="hint">(5일 일기를 작성하시면 제가 먼저 초안을 만들어 드려 검토·수정만 하시면 됩니다)</p></section>`}
+    <section class="card"><h2>오늘의 질문</h2><p>${esc(questionForDate().text)}</p><p class="hint">(${esc(questionForDate().category)} · 365질문 ${esc(questionForDate().id)} — 한 줄로 답하셔도 좋습니다)</p><a class="button" href="#/write">이 질문으로 일기 쓰기</a></section>
+    <section class="card"><h2>더 많은 기능</h2><div class="menu-list">
+      ${SCREENS.filter((s) => !['onboarding', 'home', 'health', 'write', 'gratitude', 'settings'].includes(s.slug)).map((s) => `<a href="#/${s.slug}"><strong>${esc(s.title)}</strong><br><small class="muted">${esc(s.purpose)}</small></a>`).join('')}
+    </div></section>`);
+}
+
+
+async function renderOnboarding(screen) {
+  shell(screen, `
+    <section class="card">
+      <h2>해름참 무렵, 마루에 앉아</h2>
+      <p>회원가입 없이 바로 시작합니다. 일기와 건강 기록은 기본적으로 이 기기 안에만 저장됩니다.</p>
+      <h3>사진·동영상은 추억 자산으로, 생각은 제텔카스텐으로</h3>
+      <p>${EMOTIONAL_COPY.onboarding}</p><p class="hint">(사진·동영상은 약 1주 추억 영상과 약 1달 수채화 그림책으로, 일상 일기·💡 영감·📚 독서 메모는 [[Z번호]]로 연결됩니다)</p>
+      <h3>Step 1 · 글자 크기</h3>
+      <div class="row">${[18, 21, 24].map((n) => `<button data-font="${n}">${n}px</button>`).join('')}</div>
+      <p class="preview" id="font-preview">오늘 하루, 어땠나요?</p>
+      <h3>Step 3 · 개인정보·위치·광고 고지와 동의</h3>
+      <p><strong>기본 안내 (필수 고지)</strong> · 회원가입 없이 쓰며, 일기와 기록은 기본적으로 이 휴대폰 안에만 저장됩니다. 서버로 보내지 않습니다.</p>
+      <p class="hint">(광고는 월간지·설정 화면 아래에만 제한적으로 나오고, 일기·건강 기록 화면에는 넣지 않습니다. 구독 시 광고가 사라집니다)</p>
+      <label><input type="checkbox" id="consent-all" style="width:auto;min-height:auto"> <strong>모두 선택</strong> (아래 선택 항목을 한 번에 켜기/끄기)</label>
+      <label><input type="checkbox" id="consent-health" style="width:auto;min-height:auto"> (선택) 건강 기록을 이 기기에 저장합니다.</label>
+      <label><input type="checkbox" id="consent-photo-location" style="width:auto;min-height:auto"> (선택) 사진의 시간·위치 정보를 일기 단서로 씁니다. 위치는 행정동까지만 표시합니다.</label>
+      <label><input type="checkbox" id="consent-movement" style="width:auto;min-height:auto"> (선택) 체크인·동선 조각을 모아 일기 초안 단서로 씁니다.</label>
+      <label><input type="checkbox" id="draft-consent" style="width:auto;min-height:auto"> (선택) 동선·사진·건강 기록을 일기 초안 만들 때만 쓰고, 초안은 승인해야 저장됩니다.</label>
+      <p class="hint">(개별 선택도, 모두 선택도 가능합니다. 선택 항목에 동의하지 않아도 앱을 사용할 수 있고, 설정에서 언제든 철회할 수 있습니다)</p>
+      <p><button class="primary" id="start">다음</button></p>
+    </section>`);
+  app.querySelectorAll('[data-font]').forEach((b) => b.addEventListener('click', async () => {
+    applyFont(b.dataset.font);
+    app.querySelector('#start').style.fontSize = `${b.dataset.font}px`;
+    await setSetting('fontSize', Number(b.dataset.font));
+  }));
+  const consentBoxes = ['#consent-health', '#consent-photo-location', '#consent-movement', '#draft-consent'].map((sel) => app.querySelector(sel));
+  const consentAll = app.querySelector('#consent-all');
+  const syncConsentAll = () => {
+    const checked = consentBoxes.filter((b) => b.checked).length;
+    consentAll.checked = checked === consentBoxes.length;
+    consentAll.indeterminate = checked > 0 && checked < consentBoxes.length;
+  };
+  consentAll.addEventListener('change', () => { consentBoxes.forEach((b) => { b.checked = consentAll.checked; }); syncConsentAll(); });
+  consentBoxes.forEach((b) => b.addEventListener('change', syncConsentAll));
+  app.querySelector('#start').addEventListener('click', async () => {
+    await setSetting('onboarded', true);
+    await setSetting('draftActivityConsent', app.querySelector('#draft-consent').checked);
+    await setSetting('consents', { health: app.querySelector('#consent-health').checked, photoLocation: app.querySelector('#consent-photo-location').checked, movement: app.querySelector('#consent-movement').checked, draft: app.querySelector('#draft-consent').checked, noticeSeenAt: new Date().toISOString() });
+    location.hash = '#/home';
+  });
+}
+
+
+async function renderHealth(screen) {
+  const today = todayKey();
+  const rows = await getByDate('healthLogs', today);
+  const stepper = (name, label, value) => `
+    <label>${label}</label>
+    <div class="stepper" data-stepper="${name}">
+      <button type="button" data-delta="-1" aria-label="${label} 줄이기">−</button>
+      <output>${value}</output>
+      <button type="button" data-delta="1" aria-label="${label} 늘리기">+</button>
+    </div>`;
+  shell(screen, `
+    <form class="card" id="health-form">
+      <label>복약</label><div class="row">${['아침', '점심', '저녁'].map((t) => `<label><input type="checkbox" name="med" value="${t}" style="width:auto;min-height:auto"> ${t}</label>`).join('')}</div>
+      <div style="margin:10px 0 14px;padding:12px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid var(--line)">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px">💊 내 복용 약 종류 &amp; 약봉투 보관</div>
+        <div class="row" style="flex-wrap:wrap;gap:6px 12px;margin-bottom:8px">
+          ${['혈압약', '당뇨약', '고지혈증약', '심혈관약', '아스피린(혈전예방)', '위장·기타약'].map((m) => `<label style="font-size:13.5px;font-weight:500"><input type="checkbox" data-medtype="${m}" style="width:auto;min-height:auto"> ${m}</label>`).join('')}
+        </div>
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px">📸 처방 약봉투 사진 보관 (정식 앱에서는 사진 촬영 시 자동 분석 지원 예정)</label>
+        <input type="file" accept="image/*" id="med-bag-input" style="font-size:13px;padding:6px">
+        <div id="med-bag-preview" style="margin-top:6px"></div>
+        <div id="med-risk-box" style="margin-top:8px" aria-live="polite"></div>
+      </div>
+      ${stepper('systolic', '수축기 혈압 (최고)', 120)}
+      ${stepper('diastolic', '이완기 혈압 (최저)', 80)}
+      <div id="bp-graph" aria-live="polite"></div>
+      ${stepper('pulse', '맥박', 70)}
+      <label>걸음 수</label><input name="steps" type="number" inputmode="numeric">
+      <p class="hint">(권장: 하루 7,000~10,000보 이상 — 질병관리청·국민건강보험공단 신체활동 지침)<br>(휴대폰이나 워치를 연동하시면 자동으로 가져올 수 있습니다)</p>
+      <label>수면 시간</label><input name="sleepHours" type="number" step="0.5" inputmode="decimal">
+      <p class="hint">(권장: 성인 하루 7~8시간 — 대한수면학회·미국수면재단 기준)<br>(휴대폰이나 워치를 연동하시면 자동으로 가져올 수 있습니다)</p>
+      <label>운동 종류와 시간(분)</label>
+      <p class="hint" style="margin-top:2px">(권장: 하루 30분 이상·주 150분 유산소 + 주 2회 근력 — WHO·대한의사협회 신체활동 지침)</p>
+      ${EXERCISE_TYPES.map((t) => `<div class="exercise-row"><label><input type="checkbox" data-exercise="${t}" style="width:auto;min-height:auto"> ${t}</label><input type="number" min="0" step="5" inputmode="numeric" data-exercise-min="${t}" placeholder="30" aria-label="${t} 운동 시간(분)"><span class="unit">분</span></div>`).join('')}
+      <p><button class="primary">오늘 건강 기록 저장</button></p>
+    </form>
+    <section class="card"><h2>오늘 기록</h2>${list(rows, (r) => `<p>✓ 완료 · ${esc(r.exercise || '건강 기록')} ${r.steps ? `· ${Number(r.steps).toLocaleString()}보` : ''}</p>`)}</section>`);
+  const drawBp = () => {
+    const sys = Number(app.querySelector('[data-stepper="systolic"] output').value);
+    const dia = Number(app.querySelector('[data-stepper="diastolic"] output').value);
+    const v = bpVerdict(sys, dia); const pt = bpPoint(sys, dia);
+    const colors = { green: '#2e7d4f', amber: '#d9930d', danger: '#c0392b' };
+    app.querySelector('#bp-graph').innerHTML = `
+      <svg viewBox="0 0 372 246" style="width:100%;max-width:460px;border:1px solid var(--line);border-radius:12px" role="img" aria-label="혈압 XY축 그래프">
+        <g transform="translate(38,8)">
+        <rect x="0" y="0" width="320" height="200" fill="#e57373"/>
+        <rect x="0" y="75" width="192" height="125" fill="#ffb74d"/>
+        <rect x="0" y="100" width="128" height="100" fill="#81c784"/>
+        ${[80, 100, 120, 140, 160, 180].map((n) => { const x = ((n - 80) / 100) * 320; const major = n === 120; return `<line x1="${x}" y1="0" x2="${x}" y2="200" stroke="${major ? '#1b5e20' : 'rgba(255,255,255,0.65)'}" stroke-width="${major ? 2.5 : 1.2}" stroke-dasharray="${major ? '' : '4 4'}"/><text x="${x}" y="218" font-size="13" font-weight="${major ? '800' : '400'}" text-anchor="middle" fill="var(--ink)">${n}</text>`; }).join('')}
+        ${[40, 60, 80, 100, 120].map((n) => { const y = 200 - ((n - 40) / 80) * 200; const major = n === 80; return `<line x1="0" y1="${y}" x2="320" y2="${y}" stroke="${major ? '#1b5e20' : 'rgba(255,255,255,0.65)'}" stroke-width="${major ? 2.5 : 1.2}" stroke-dasharray="${major ? '' : '4 4'}"/><text x="-6" y="${y + 4}" font-size="13" font-weight="${major ? '800' : '400'}" text-anchor="end" fill="var(--ink)">${n}</text>`; }).join('')}
+        <text x="64" y="155" font-size="14" font-weight="700" text-anchor="middle" fill="#0d3b13">초록 정상</text>
+        <text x="160" y="135" font-size="13" font-weight="700" text-anchor="middle" fill="#4e2a00">호박색</text>
+        <text x="160" y="152" font-size="13" font-weight="700" text-anchor="middle" fill="#4e2a00">주의</text>
+        <text x="256" y="105" font-size="14" font-weight="700" text-anchor="middle" fill="#ffffff">빨강 위험</text>
+        <text x="320" y="235" font-size="11" text-anchor="end" fill="var(--muted)">수축기 →</text>
+        <circle cx="${pt.x}" cy="${pt.y}" r="9" fill="${colors[v.zone]}" stroke="#fff" stroke-width="3"/>
+        </g>
+      </svg>
+      <p class="hint" style="margin:6px 0 4px;font-size:12.5px;color:#4b5563">📌 출처: 대한고혈압학회 2026 고혈압 진료지침(제6판) · 정상 &lt;120/80 · 주의 120~139/80~89 · 고혈압 ≥140/90</p>
+      <p><strong style="color:${colors[v.zone]}">현재 ${sys}/${dia} · ${v.label}</strong></p>
+      <p class="hint">(${v.note} 가로축 수축기 80·100·120·140·160·180, 세로축 이완기 40·60·80·100·120, 굵은 초록선이 120/80 경계)</p>`;
+  };
+  app.querySelectorAll('[data-stepper]').forEach((box) => {
+    const output = box.querySelector('output');
+    box.querySelectorAll('button').forEach((button) => {
+      const delta = Number(button.dataset.delta);
+      let timer; let interval; let longPressed = false;
+      const change = (amount) => { output.value = String(Math.max(0, Number(output.value) + amount)); drawBp(); };
+      button.addEventListener('pointerdown', () => {
+        longPressed = false;
+        timer = setTimeout(() => { longPressed = true; change(delta * 5); interval = setInterval(() => change(delta * 5), 350); }, 500);
+      });
+      const stop = () => { clearTimeout(timer); clearInterval(interval); };
+      button.addEventListener('pointerup', stop);
+      button.addEventListener('pointerleave', stop);
+      button.addEventListener('click', () => { if (!longPressed) change(delta); });
+    });
+  });
+  drawBp();
+  const MED_RISKS = {
+    '혈압약': '혈압약을 거르면 혈압이 급상승할 위험이 있으니 복용 여부를 꼭 확인하세요.',
+    '당뇨약': '당뇨약을 놓치면 식후 혈당이 급격히 오르거나 혈당 변동이 커질 수 있습니다.',
+    '고지혈증약': '고지혈증약을 거르면 콜레스테롤 관리에 공백이 생길 수 있습니다.',
+    '심혈관약': '심혈관 약을 거르면 심장·혈압 부담이 커질 수 있으니 복용 여부를 꼭 확인하세요.',
+    '아스피린(혈전예방)': '저용량 아스피린은 심혈관 예방을 위한 혈전 방지약으로, 복용을 빠뜨리면 예방 효과가 떨어질 수 있습니다.',
+    '위장·기타약': '정해진 시간에 복용하지 않으면 증상 조절이 더뎌질 수 있습니다.',
+  };
+  let savedMedTypes = [];
+  try { savedMedTypes = JSON.parse(localStorage.getItem('nd_med_types') || '[]'); } catch {}
+  app.querySelectorAll('[data-medtype]').forEach((el) => {
+    if (savedMedTypes.includes(el.dataset.medtype)) el.checked = true;
+  });
+  const renderMedBag = () => {
+    const img = localStorage.getItem('nd_med_bag_img');
+    const box = app.querySelector('#med-bag-preview');
+    box.innerHTML = img ? `<img src="${img}" alt="보관된 처방 약봉투" style="max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--line);display:block">` : '';
+  };
+  const renderMedRisk = () => {
+    const checkedSlots = [...app.querySelectorAll('input[name="med"]:checked')].map((e) => e.value);
+    const selectedTypes = [...app.querySelectorAll('[data-medtype]:checked')].map((e) => e.dataset.medtype);
+    const box = app.querySelector('#med-risk-box');
+    if (!selectedTypes.length) {
+      box.innerHTML = '<p class="hint" style="margin:0">복용 중인 약 종류를 선택하시면, 복약을 놓쳤을 때 주의사항을 바로 안내해 드려요.</p>';
+      return;
+    }
+    if (checkedSlots.length === 0) {
+      box.innerHTML = `<div style="padding:10px;border-radius:8px;background:#fff4e5;border:1px solid #ffb74d;color:#663c00;font-size:13px;line-height:1.45"><strong>⚠️ 오늘 복약 체크가 아직 비어 있어요</strong><br>${selectedTypes.map((t) => `• <strong>${t}</strong>: ${MED_RISKS[t]}`).join('<br>')}<br><span style="font-size:11.5px;color:#7a5620">(※ 참고용 복약 안내이며, 복용 변경은 반드시 의사·약사와 상의하세요)</span></div>`;
+    } else if (checkedSlots.length < 3) {
+      const missing = ['아침', '점심', '저녁'].filter((s) => !checkedSlots.includes(s));
+      box.innerHTML = `<div style="padding:8px 10px;border-radius:8px;background:#eefaf0;border:1px solid #8fd1a6;color:#164a2c;font-size:13px;line-height:1.4">✓ <strong>${checkedSlots.join('·')}</strong> 복약 체크됨 (${missing.join('·')} 해당 시 잊지 마세요)</div>`;
+    } else {
+      box.innerHTML = `<div style="padding:8px 10px;border-radius:8px;background:#d8f3dc;border:1px solid #2e7d4f;color:#164a2c;font-size:13px;font-weight:700">✓ 오늘 아침·점심·저녁 복약을 모두 챙기셨어요!</div>`;
+    }
+  };
+  app.querySelectorAll('[data-medtype]').forEach((el) => el.addEventListener('change', () => {
+    const selected = [...app.querySelectorAll('[data-medtype]:checked')].map((e) => e.dataset.medtype);
+    localStorage.setItem('nd_med_types', JSON.stringify(selected));
+    renderMedRisk();
+  }));
+  app.querySelectorAll('input[name="med"]').forEach((el) => el.addEventListener('change', renderMedRisk));
+  app.querySelector('#med-bag-input').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        localStorage.setItem('nd_med_bag_img', canvas.toDataURL('image/jpeg', 0.72));
+        renderMedBag();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  renderMedBag();
+  renderMedRisk();
+  app.querySelector('#health-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    const stepValue = (name) => Number(app.querySelector(`[data-stepper="${name}"] output`).value);
+    await put('healthLogs', {
+      id: makeId('health'), date: today, medication: f.getAll('med'),
+      systolic: stepValue('systolic'), diastolic: stepValue('diastolic'), pulse: stepValue('pulse'),
+      steps: Number(f.get('steps')) || null, sleepHours: Number(f.get('sleepHours')) || null,
+      exercises: [...app.querySelectorAll('[data-exercise]:checked')].map((el) => ({ type: el.dataset.exercise, minutes: Number(app.querySelector(`[data-exercise-min="${el.dataset.exercise}"]`).value) || null })),
+      exercise: [...app.querySelectorAll('[data-exercise]:checked')].map((el) => { const m = Number(app.querySelector(`[data-exercise-min="${el.dataset.exercise}"]`).value); return m ? `${el.dataset.exercise} ${m}분` : el.dataset.exercise; }).join(', '),
+      source: 'manual', createdAt: new Date().toISOString(),
+    });
+    toast('✓ 완료 · 건강 기록을 이 기기에 저장했어요.');
+    renderHealth(screen);
+  });
+}
+
+
+async function renderWrite(screen) {
+  const today = todayKey();
+  const [recordDays, entries] = await Promise.all([countRecordDays(), getByDate('entries', today)]);
+  let selectedPhotos = [];
+  shell(screen, `
+    <section class="card"><h2>일기 작성 방식</h2>
+      <div class="grid">
+        <button type="button" class="primary" id="mode-voice">① 음성 대화형 다이어리</button>
+        <button type="button" id="mode-direct">② 음성·서면 혼합 방식</button>
+      </div>
+      <p class="hint">(①은 제가 질문을 읽어 드리고 “네/아니오”나 말씀으로 답하시면 칸이 자동으로 채워집니다. ②는 아래 항목별로 말하거나 직접 쓰시면 됩니다)</p>
+      <div id="dialogue-area"></div>
+    </section>
+    <section class="card"><h2>오늘의 질문</h2><p>${esc(questionForDate().text)}</p><p class="hint">(${esc(questionForDate().category)} · 365질문 ${esc(questionForDate().id)})</p></section>
+    <section class="card"><h2>자동 일기 초안</h2>
+      <p>${recordDays >= 5 ? '기록 5일 이상이라 초안을 확인할 수 있어요.' : `초안까지 ${5 - recordDays}일 남았어요.`}</p>
+      ${recordDays >= 5 ? '' : '<p class="hint">(5일 일기를 작성하시면 제가 먼저 초안을 만들어 드려 검토·수정만 하시면 됩니다)</p>'}
+      <a class="button" href="#/draft">AI 초안 미리보기</a>
+    </section>
+    <form class="card" id="entry-form">
+      <label>기록 종류</label>
+      <select name="type"><option value="daily">일상 일기</option><option value="idea">💡 영감·아이디어</option><option value="reading">📚 독서·배움</option></select>
+      <label>오늘의 기분</label>
+      <select name="mood"><option value="">고르지 않음</option>${MOODS.map((m) => `<option>${m}</option>`).join('')}</select>
+      <label>거주지·날씨</label><input name="weather" placeholder="예: 서울 · 맑음 7°C">
+      <p class="hint">(음성 대화형에서 거주지를 확인하면 날씨·온도를 자동으로 가져옵니다)</p>
+      <label>일기</label><textarea name="body" required placeholder="오늘 하루를 천천히 적어 보세요."></textarea>
+      <label>설레임 질문</label><p>${EXCITEMENT_QUESTION}</p><input name="excitement" placeholder="한 줄로 적어 주세요">
+      <div id="stt-area"></div>
+      <label>사진·동영상 첨부 (최대 5개, 개당 5MB)</label>
+      <input id="photos" type="file" accept="image/*,video/*" multiple>
+      <p class="muted">사진과 동영상을 첨부하시면 추후 그걸 기초로 하여 당신의 일기를 대신 써 드리고, 당신의 승인을 받습니다.</p>
+      <label>체크인 위치 (행정동까지만)</label>
+      <input name="checkin" placeholder="예: 행당동">
+      <div id="photo-list"></div>
+      <div class="row"><button type="button" id="voice">음성으로 입력</button><button class="primary">일기 저장</button></div>
+    </form>
+    <section class="card"><h2>오늘 쓴 일기</h2>${list(entries, (e) => `<article><p>${esc(e.body)}</p><small class="muted">${esc(e.mood || '')}</small></article>`)}</section>`);
+
+  const drawPhotos = () => {
+    app.querySelector('#photo-list').innerHTML = selectedPhotos.map((photo, i) =>
+      `<p>${esc(photo.name)} <button type="button" data-remove-photo="${i}">삭제</button></p>`).join('');
+    app.querySelectorAll('[data-remove-photo]').forEach((b) => b.addEventListener('click', () => {
+      selectedPhotos.splice(Number(b.dataset.removePhoto), 1); drawPhotos();
+    }));
+  };
+  app.querySelector('#photos').addEventListener('change', (event) => {
+    const files = [...event.target.files];
+    const valid = files.filter((f) => f.size <= 5 * 1024 * 1024);
+    if (valid.length !== files.length) toast('⚠ 주의 · 5MB를 넘는 사진은 제외했어요.');
+    selectedPhotos = [...selectedPhotos, ...valid].slice(0, 5);
+    if (files.length + selectedPhotos.length > 5) toast('사진은 최대 5장까지 첨부할 수 있어요.');
+    drawPhotos();
+  });
+
+  app.querySelector('#entry-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    const allBefore = await getAll('entries');
+    let saved = {
+      id: makeId('entry'), date: today, type: f.get('type'), mood: f.get('mood'),
+      body: [String(f.get('weather') || '').trim(), String(f.get('body')).trim(), String(f.get('excitement') || '').trim() ? `설레임: ${String(f.get('excitement')).trim()}` : ''].filter(Boolean).join('\n\n'), status: 'final', source: 'manual', links: [],
+      zettelId: zettelIdFor(today, allBefore),
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+    await put('entries', saved);
+    const checkin = displayPlace(String(f.get('checkin') || ''));
+    for (const photo of selectedPhotos) {
+      // 1차: 사진 파일 정보(촬영·수정 시각 등 메타데이터)와 체크인 위치로 동선 조각을 모은다.
+      const capturedAt = photo.lastModified ? new Date(photo.lastModified).toISOString() : new Date().toISOString();
+      await put('photos', { id: makeId('photo'), date: today, name: photo.name, size: photo.size, type: photo.type, capturedAt, place: checkin });
+      await put('activities', { id: makeId('activity'), date: today, time: capturedAt.slice(11, 16), place: checkin, label: photo.type?.startsWith('video/') ? '동영상 기록' : '사진 기록', source: 'photo-checkin' });
+    }
+    toast('✓ 완료 · 일기를 이 기기에 저장했어요.');
+    const recs = recommendLinks(saved, allBefore);
+    if (!recs.length) return renderWrite(screen);
+    const panel = document.createElement('section'); panel.className = 'card';
+    panel.innerHTML = `<h2>과거 메모 꼬리물기</h2><p>${esc(saved.zettelId)} · ${esc(NOTE_TYPES[saved.type] || saved.type)}와 이어지는 과거 메모예요.</p>` +
+      recs.map((r) => `<article class="card"><small>${esc(displayZettelId(r))} · ${esc(NOTE_TYPES[r.type] || r.type || '')}</small><p>${esc(r.body.slice(0, 120))}</p><button type="button" data-link-z="${esc(r.id)}">[[${esc(displayZettelId(r))}]] 연결하기</button></article>`).join('') +
+      '<p><button type="button" id="skip-link">연결하지 않고 마치기</button></p>';
+    app.append(panel); panel.scrollIntoView({ behavior: 'smooth' });
+    panel.querySelectorAll('[data-link-z]').forEach((b) => b.addEventListener('click', async () => {
+      const target = recs.find((r) => r.id === b.dataset.linkZ);
+      saved = linkEntry(saved, target); await put('entries', saved);
+      b.textContent = '✓ 연결했어요'; b.disabled = true;
+      toast(`✓ 완료 · [[${displayZettelId(target)}]]와 연결했어요.`);
+    }));
+    panel.querySelector('#skip-link').addEventListener('click', () => renderWrite(screen));
+  });
+
+  const speak = (text) => { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* 큰 글씨 안내만 사용 */ } };
+  const fetchWeather = async (city) => {
+    const coords = { '서울': [37.57, 126.98], '부산': [35.18, 129.08], '광주': [35.16, 126.85], '대전': [36.35, 127.38], '대구': [35.87, 128.6], '인천': [37.46, 126.71] }[city] || [37.57, 126.98];
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&current=temperature_2m,weather_code&timezone=Asia%2FSeoul`);
+      const j = await r.json();
+      const code = j.current?.weather_code;
+      const label = code === 0 ? '맑음' : code <= 3 ? '구름' : code >= 71 ? '눈' : code >= 51 ? '비' : '흐림';
+      return `${city} · ${label} ${Math.round(j.current.temperature_2m)}°C`;
+    } catch { return `${city} · (날씨를 가져오지 못했어요. 직접 적어 주세요)`; }
+  };
+  const runDialogue = () => {
+    const area = app.querySelector('#dialogue-area');
+    const steps = [
+      { q: '거주지가 서울이 맞으세요?', yesNo: true, key: 'city' },
+      { q: questionForDate().text, key: 'daily' },
+      { q: '오늘 있었던 일을 편하게 말씀해 주세요.', key: 'body' },
+      { q: EXCITEMENT_QUESTION, key: 'excitement' },
+    ];
+    const answers = {}; let i = 0;
+    const drawStep = async () => {
+      if (i >= steps.length) {
+        const city = answers.city === '네' ? '서울' : (answers.cityText || '서울');
+        app.querySelector('input[name="weather"]').value = await fetchWeather(city);
+        app.querySelector('textarea[name="body"]').value = [answers.daily, answers.body].filter(Boolean).join('\n\n');
+        if (answers.excitement) app.querySelector('input[name="excitement"]').value = answers.excitement;
+        area.innerHTML = '<p>✓ 완료 · 말씀하신 내용으로 아래 칸을 채웠어요. 확인하고 고친 뒤 저장해 주세요.</p><p class="hint">(저장은 직접 [일기 저장]을 누르셔야 합니다)</p>';
+        speak('말씀하신 내용으로 칸을 채웠어요. 확인하고 저장해 주세요.');
+        return;
+      }
+      const step = steps[i]; speak(step.q);
+      area.innerHTML = `<p style="font-size:1.25em">${esc(step.q)}</p>
+        ${step.yesNo ? '<div class="row"><button type="button" data-dl="네">네</button><button type="button" data-dl="아니오">아니오</button></div><label>아니면 거주지를 적어 주세요</label><input id="dl-city" placeholder="예: 광주">' : ''}
+        <label>답변</label><textarea id="dl-answer" style="min-height:90px" placeholder="음성 버튼을 누르거나 직접 적어 주세요"></textarea>
+        <div class="row"><button type="button" id="dl-voice">음성으로 답하기</button><button type="button" class="primary" id="dl-next">다음 질문</button><button type="button" id="dl-skip">건너뛰기</button></div>`;
+      area.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', () => { answers[step.key] = b.dataset.dl; area.querySelector('#dl-answer').value = b.dataset.dl; }));
+      area.querySelector('#dl-voice').addEventListener('click', () => {
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) return toast('⚠ 주의 · 잘 안 들렸어요. 직접 적어 주세요.');
+        const rec = new Recognition(); rec.lang = 'ko-KR'; rec.interimResults = true;
+        rec.onresult = (e) => { area.querySelector('#dl-answer').value = [...e.results].map((r) => r[0].transcript).join(''); };
+        rec.onerror = () => toast('⚠ 주의 · 잘 안 들렸어요. 다시 말해 주세요.');
+        rec.start();
+      });
+      const next = (skip) => {
+        if (!skip) {
+          answers[step.key] = area.querySelector('#dl-answer').value.trim() || answers[step.key] || '';
+          if (step.key === 'city') answers.cityText = area.querySelector('#dl-city')?.value.trim();
+        }
+        i += 1; drawStep();
+      };
+      area.querySelector('#dl-next').addEventListener('click', () => next(false));
+      area.querySelector('#dl-skip').addEventListener('click', () => next(true));
+    };
+    drawStep();
+  };
+  app.querySelector('#mode-voice').addEventListener('click', runDialogue);
+  app.querySelector('#mode-direct').addEventListener('click', () => { app.querySelector('#dialogue-area').innerHTML = '<p class="hint">(아래 항목별로 음성 입력이나 직접 쓰기로 작성해 주세요)</p>'; app.querySelector('textarea[name="body"]').focus(); });
+
+  const startVoice = () => {
+    const area = app.querySelector('#stt-area');
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      area.innerHTML = `<p>⚠ 주의 · 잘 안 들렸어요. 다시 말해 주세요.</p><div class="row"><button type="button" id="retry-voice">다시 녹음</button><button type="button" id="type-instead">직접 쓰기</button></div>`;
+      area.querySelector('#retry-voice').addEventListener('click', startVoice);
+      area.querySelector('#type-instead').addEventListener('click', () => app.querySelector('textarea[name="body"]').focus());
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = 'ko-KR'; recognition.interimResults = true; recognition.continuous = true;
+    let seconds = 180; let finalText = '';
+    area.innerHTML = `<p class="recording">● 지금 듣고 있어요 · 남은 시간 <span id="stt-time">3:00</span></p><p id="stt-interim" style="font-size:1.3em"></p>`;
+    const timer = setInterval(() => {
+      seconds -= 1;
+      const el = area.querySelector('#stt-time');
+      if (el) el.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      if (seconds <= 0) recognition.stop();
+    }, 1000);
+    recognition.onresult = (event) => {
+      let interim = '';
+      for (const result of event.results) {
+        if (result.isFinal) finalText += result[0].transcript;
+        else interim += result[0].transcript;
+      }
+      area.querySelector('#stt-interim').textContent = interim || finalText;
+    };
+    recognition.onerror = () => {
+      clearInterval(timer);
+      area.innerHTML = `<p>⚠ 주의 · 잘 안 들렸어요. 다시 말해 주세요.</p><div class="row"><button type="button" id="retry-voice">다시 녹음</button><button type="button" id="type-instead">직접 쓰기</button></div>`;
+      area.querySelector('#retry-voice').addEventListener('click', startVoice);
+      area.querySelector('#type-instead').addEventListener('click', () => app.querySelector('textarea[name="body"]').focus());
+    };
+    recognition.onend = () => {
+      clearInterval(timer);
+      if (finalText.trim()) app.querySelector('textarea[name="body"]').value += finalText;
+      else if (!area.querySelector('#retry-voice')) area.innerHTML = '<p class="muted">음성 결과가 없어 저장하지 않았어요.</p>';
+    };
+    recognition.start();
+  };
+  app.querySelector('#voice').addEventListener('click', startVoice);
+}
+
+async function renderDraft(screen) {
+  const today = todayKey();
+  const [recordDays, consent] = await Promise.all([countRecordDays(), getSetting('draftActivityConsent', false)]);
+  if (recordDays < 5) {
+    shell(screen, `<section class="card"><h2>초안까지 ${5 - recordDays}일 남았어요</h2><p>일기·건강·감사 중 1건 이상 기록한 날이 누적 5일 이상이면 초안을 제안합니다.</p></section>`);
+    return;
+  }
+  const [activities, photos, healthLogs, entries] = await Promise.all([
+    consent ? getByDate('activities', today) : [], consent ? getByDate('photos', today) : [],
+    consent ? getByDate('healthLogs', today) : [], getByDate('entries', today),
+  ]);
+  currentDraft = buildDraft({ date: today, activities, photos, healthLogs, entries, recordDays });
+  const draw = () => {
+    shell(screen, `
+      <section class="card">
+        <h2>오늘 일기 초안</h2>
+        <p class="muted">온디바이스 템플릿으로 만들며 서버로 전송하지 않습니다. 확정 전까지 최종 일기로 저장되지 않습니다.</p>
+        ${consent ? '' : '<p>⚠ 주의 · 동선·사진·건강 활용에 동의하지 않아 메모만 사용했어요. <a href="#/settings">설정에서 변경</a></p>'}
+        <div class="chip-row">
+          ${currentDraft.facts.map((f, i) => `<span class="chip">${esc(f.source)} · ${esc(f.text)}<button type="button" data-remove-fact="${i}">이건 아니에요</button></span>`).join('') || '<p class="muted">오늘 근거 기록이 적어요.</p>'}
+        </div>
+        <label>초안 본문</label><textarea id="draft-body">${esc(currentDraft.body)}</textarea>
+        ${currentDraft.questions.map((q) => `<section class="card"><label>${esc(q.text)}</label><textarea data-answer="${q.id}" style="min-height:80px"></textarea></section>`).join('')}
+        <div class="row">
+          <button class="primary" id="confirm-draft">수정 후 확정</button>
+          <button id="later-draft">나중에 하기</button>
+          <button id="discard-draft">이 초안 버리기</button>
+        </div>
+      </section>`);
+    app.querySelectorAll('[data-remove-fact]').forEach((b) => b.addEventListener('click', () => {
+      currentDraft.facts.splice(Number(b.dataset.removeFact), 1);
+      currentDraft.body = currentDraft.facts.map((f) => f.text).join(' ') || '오늘 하루를 차분히 돌아보았다.';
+      draw();
+    }));
+    app.querySelector('#confirm-draft').addEventListener('click', async () => {
+      const answers = {};
+      app.querySelectorAll('[data-answer]').forEach((el) => { answers[el.dataset.answer] = el.value; });
+      currentDraft = applyAnswers(currentDraft, answers, app.querySelector('#draft-body').value);
+      await put('entries', approveDraft(currentDraft));
+      toast('✓ 완료 · 승인한 초안을 일기로 저장했어요.');
+      location.hash = '#/home';
+    });
+    app.querySelector('#later-draft').addEventListener('click', async () => {
+      await put('drafts', { ...currentDraft, body: app.querySelector('#draft-body').value });
+      toast('초안을 나중에 이어서 볼 수 있게 보관했어요.');
+      location.hash = '#/home';
+    });
+    app.querySelector('#discard-draft').addEventListener('click', () => {
+      currentDraft = null; toast('초안을 버렸어요.'); location.hash = '#/home';
+    });
+  };
+  draw();
+}
+
+
+async function renderGratitude(screen) {
+  shell(screen, `
+    <form class="card" id="gratitude-form">
+      <p>1개만 써도 저장할 수 있어요.</p>
+      <p class="hint">(떠오르지 않을 때 아래 예시를 눌러 보세요)</p>
+      <div class="gratitude-clouds">${GRATITUDE_HINTS.map((h, i) => `<button type="button" class="cloud-chip cloud-${i}" data-hint="${i}">${h.label}</button>`).join('')}</div>
+      <p id="hint-prompt" aria-live="polite"></p>
+      ${[1, 2, 3].map((n) => `<div data-slot="${n}"><label>감사한 일 ${n}</label><input name="g${n}"><button type="button" data-mic="${n}">음성 입력</button><span data-listening></span></div>`).join('')}
+      <label>인생 회고 질문</label>
+      <p>요즘 새롭게 배우고 싶은 것은 무엇인가요?</p><textarea name="reflection"></textarea>
+      <p><button class="primary">오늘 하루의 문을 닫습니다</button></p>
+    </form>`);
+  app.querySelectorAll('[data-hint]').forEach((b) => b.addEventListener('click', () => {
+    const h = GRATITUDE_HINTS[Number(b.dataset.hint)];
+    app.querySelector('#hint-prompt').textContent = h.prompt;
+    const empty = [1, 2, 3].map((n) => app.querySelector(`input[name="g${n}"]`)).find((el) => !el.value);
+    if (empty) { empty.placeholder = h.prompt; empty.focus(); }
+  }));
+  app.querySelectorAll('[data-mic]').forEach((button) => button.addEventListener('click', () => {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) return toast('⚠ 주의 · 잘 안 들렸어요. 다시 말해 주세요.');
+    const slot = button.closest('[data-slot]');
+    app.querySelectorAll('[data-mic]').forEach((b) => { b.disabled = b !== button; });
+    slot.classList.add('recording');
+    slot.querySelector('[data-listening]').textContent = '● 지금 듣고 있어요';
+    const recognition = new Recognition(); recognition.lang = 'ko-KR';
+    recognition.onresult = (event) => { slot.querySelector('input').value += event.results[0][0].transcript; };
+    recognition.onend = recognition.onerror = () => {
+      slot.classList.remove('recording'); slot.querySelector('[data-listening]').textContent = '';
+      app.querySelectorAll('[data-mic]').forEach((b) => { b.disabled = false; });
+    };
+    recognition.start();
+  }));
+  app.querySelector('#gratitude-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    const body = [f.get('g1'), f.get('g2'), f.get('g3'), f.get('reflection')].filter(Boolean).join('\n');
+    if (!body) return toast('감사한 일을 1개만 적어도 저장할 수 있어요.');
+    await put('entries', {
+      id: makeId('entry'), date: todayKey(), type: 'gratitude', status: 'final', source: 'manual', body,
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    });
+    toast('✓ 완료 · 오늘의 감사를 저장했어요.');
+  });
+}
+
+
+let timelineDate = todayKey();
+async function renderTimeline(screen) {
+  const [activities, photos, entries, health] = await Promise.all([
+    getByDate('activities', timelineDate), getByDate('photos', timelineDate),
+    getByDate('entries', timelineDate), getByDate('healthLogs', timelineDate),
+  ]);
+  shell(screen, `
+    <div class="row"><button id="prev-day" aria-label="어제">&lt; 어제</button><strong>${timelineDate}</strong><button id="next-day" aria-label="내일">내일 &gt;</button></div>
+    ${navigator.onLine ? '' : '<section class="card">⚠ 주의 · 오프라인이라 기기에 저장된 기록만 보여드립니다.</section>'}
+    <form class="card" id="activity-form">
+      <h2>활동·동선 추가</h2>
+      <div class="grid"><div><label>시간</label><input name="time" type="time"></div>
+      <div><label>행정동</label><input name="place" placeholder="예: 행당동"></div></div>
+      <label>활동</label><input name="label" placeholder="예: 산책">
+      <p><button class="primary">활동 저장</button></p>
+    </form>
+    <section class="card"><h2>하루 흐름</h2>
+      ${list([...activities.map((a) => `${a.time || ''} ${displayPlace(a.place)} ${a.label || ''}`),
+        ...photos.map((p) => `사진 · ${displayPlace(p.place || p.name || '')}`),
+        ...health.map((h) => `건강 · ${h.exercise || '기록'}`),
+        ...entries.map((e) => `일기 · ${e.body.slice(0, 60)}`)], (t) => `<p>${esc(t)}</p>`)}
+    </section>`);
+  const move = (days) => {
+    const d = new Date(`${timelineDate}T00:00:00`); d.setDate(d.getDate() + days);
+    timelineDate = todayKey(d); renderTimeline(screen);
+  };
+  app.querySelector('#prev-day').addEventListener('click', () => move(-1));
+  app.querySelector('#next-day').addEventListener('click', () => move(1));
+  app.querySelector('#activity-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    await put('activities', { id: makeId('activity'), date: timelineDate, time: f.get('time'), place: displayPlace(f.get('place')), label: f.get('label') });
+    renderTimeline(screen);
+  });
+}
+
+
+async function renderMonthly(screen) {
+  const [entries, photos, subscription, lastBookPrompt] = await Promise.all([
+    getAll('entries'), getAll('photos'), getSetting('subscriptionActive', false), getSetting('lastPictureBookPrompt', null),
+  ]);
+  const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+  const weekEntries = entries.filter((e) => e.date >= todayKey(weekAgo));
+  const weekPhotos = photos.filter((p) => p.date >= todayKey(weekAgo));
+  const bookDue = !lastBookPrompt || (Date.now() - new Date(lastBookPrompt).getTime()) > 30 * 24 * 60 * 60 * 1000;
+  const moods = {};
+  entries.forEach((e) => { if (e.mood) moods[e.mood] = (moods[e.mood] ?? 0) + 1; });
+  shell(screen, `<section class="card"><h2>노을마루 월간지</h2>
+    <p>지금까지 일기 ${entries.length}편</p>
+    ${entries.length < 5 ? '<p>기록이 적은 달이어도 괜찮아요. 한 줄부터 천천히 쌓아 보세요.</p>' : ''}
+    ${list(Object.entries(moods), ([m, n]) => `<p>${esc(m)} · ${n}회</p>`, '기분 기록이 쌓이면 여기에 보여요.')}
+    <p><button id="save-monthly">월간지 저장</button></p><div id="save-result"></div>
+    </section>
+    <section class="card"><h2>이번 주 추억 영상</h2>
+      <p>${EMOTIONAL_COPY.memoryVideo}</p><p class="hint">(최근 약 1주 기록 ${weekEntries.length}편 · 사진 ${weekPhotos.length}장)</p>
+      <div class="row"><button id="play-memory">추억 영상 재생</button><button id="stop-memory">멈추기</button></div>
+      <div id="memory-stage" aria-live="polite"></div>
+    </section>
+    ${bookDue ? `<section class="card" role="dialog" aria-label="수채화 그림책 제안"><h2>월간 수채화 그림책</h2>
+      <p>${EMOTIONAL_COPY.pictureBook}</p>
+      <div class="row"><button class="primary" id="book-preview">책 미리보기</button><button id="book-later">나중에 하기</button></div>
+      <div id="book-stage"></div></section>` : ''}
+    ${adSlot(subscription)}`);
+  bindAd();
+  app.querySelector('#save-monthly').addEventListener('click', () => {
+    try {
+      const blob = new Blob([`노을마루 월간지
+일기 ${entries.length}편`], { type: 'text/plain' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'noeulmaru-monthly.txt'; a.click(); URL.revokeObjectURL(a.href);
+      app.querySelector('#save-result').innerHTML = '<p>✓ 완료 · 저장했어요. 광고는 저장 파일에 포함되지 않습니다.</p>';
+    } catch {
+      app.querySelector('#save-result').innerHTML = '<p>⚠ 주의 · 저장에 실패했어요.</p><button id="retry-save">다시 저장</button>';
+      app.querySelector('#retry-save').addEventListener('click', () => app.querySelector('#save-monthly').click());
+    }
+  });
+  let memoryTimer; let audio;
+  const slides = [
+    ...weekPhotos.map((p) => ({ title: '사진 추억', body: p.name || '사진', date: p.date })),
+    ...weekEntries.map((e) => ({ title: NOTE_TYPES[e.type] || '일기', body: e.body, date: e.date })),
+  ];
+  app.querySelector('#play-memory').addEventListener('click', () => {
+    const stage = app.querySelector('#memory-stage');
+    if (!slides.length) { stage.innerHTML = '<p>이번 주 기록이 쌓이면 추억 영상을 만들 수 있어요.</p>'; return; }
+    let i = 0;
+    const draw = () => {
+      const slide = slides[i % slides.length];
+      stage.innerHTML = `<article class="card" style="background:linear-gradient(160deg,#f7e8d8,#dfe9dc);min-height:180px"><small>${esc(slide.date || '')} · ${esc(slide.title)}</small><p style="font-size:1.2em">${esc(slide.body)}</p></article>`;
+      i += 1;
+    };
+    draw(); clearInterval(memoryTimer); memoryTimer = setInterval(draw, 3000);
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audio.createOscillator(); const gain = audio.createGain();
+      osc.frequency.value = 392; gain.gain.value = 0.03; osc.connect(gain).connect(audio.destination);
+      osc.start(); osc.stop(audio.currentTime + 2.5);
+    } catch { /* 음악 없이 재생 */ }
+  });
+  app.querySelector('#stop-memory').addEventListener('click', () => clearInterval(memoryTimer));
+  app.querySelector('#book-later')?.addEventListener('click', async () => {
+    await setSetting('lastPictureBookPrompt', new Date().toISOString());
+    toast('다음 달에 다시 여쭤볼게요.'); renderMonthly(screen);
+  });
+  app.querySelector('#book-preview')?.addEventListener('click', async () => {
+    await setSetting('lastPictureBookPrompt', new Date().toISOString());
+    const pages = entries.slice(-6);
+    app.querySelector('#book-stage').innerHTML = pages.length ? pages.map((e, i) =>
+      `<article class="card" style="background:linear-gradient(${150 + i * 20}deg,#f9ead9,#e3ecdd 55%,#dbe7f2);border-radius:24px"><small>${esc(e.date)} · 수채화 그림책 ${i + 1}쪽</small><p style="font-size:1.15em;line-height:1.8">${esc(e.body)}</p></article>`).join('')
+      : '<p>일기가 쌓이면 그림책 미리보기를 만들 수 있어요.</p>';
+  });
+}
+
+
+async function renderFamily(screen) {
+  const rows = await getAll('familyEvents');
+  const greeting = '안녕하세요. 오늘도 건강하고 평안한 하루 보내시길 바랍니다.';
+  shell(screen, `
+    <form class="card" id="family-form"><label>기념일 이름</label><input name="title" required>
+    <label>날짜</label><input name="date" type="date" required>
+    <p><button class="primary">기념일 저장</button></p></form>
+    <section class="card"><h2>안부 문구 미리보기</h2><p>${greeting}</p>
+    <button id="copy-greeting">안부 문구 복사</button></section>
+    <section class="card">${list(rows, (r) => `<p>${esc(r.date)} · ${esc(r.title)}</p>`)}</section>`);
+  app.querySelector('#copy-greeting').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(greeting); toast('✓ 완료 · 안부 문구를 복사했어요.', 3000);
+  });
+  app.querySelector('#family-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const f = new FormData(event.currentTarget);
+    await put('familyEvents', { id: makeId('family'), title: f.get('title'), date: f.get('date') });
+    renderFamily(screen);
+  });
+}
+
+
+async function renderHospital(screen) {
+  const rows = (await getAll('healthLogs')).slice(-30);
+  const days = new Set(rows.map((r) => r.date)).size;
+  shell(screen, `<section class="card"><h2>최근 건강 기록 ${rows.length}건</h2>
+    ${days < 7 ? '<p>건강 기록이 7일 미만이라 추이 차트는 아직 보여드리지 않습니다.</p>' : ''}
+    ${list(rows, (r) => `<p>${esc(r.date)} · 혈압 ${r.systolic ?? '-'} / ${r.diastolic ?? '-'} · 맥박 ${r.pulse ?? '-'} · ${esc(r.exercise || '')}</p>`)}
+    <p>진단 자료가 아니라 기록 정리입니다.</p></section>`);
+}
+
+
+async function renderExportNotes(screen) {
+  const entries = await getAll('entries');
+  const markdown = markdownBundle(entries);
+  const drawer = entries.map((e, i) => {
+    const backs = backlinksFor(e, entries);
+    const linked = (e.links || []).length || backs.length;
+    return linked ? `<article class="card"><small>${esc(displayZettelId(e, i))} · ${esc(NOTE_TYPES[e.type] || e.type || '')}</small><p>${esc(e.body.slice(0, 120))}</p>
+      ${(e.links || []).map((z) => `<p>→ [[${esc(z)}]]</p>`).join('')}
+      ${backs.map((b) => `<p>← ${esc(displayZettelId(b))}에서 연결됨</p>`).join('')}</article>` : '';
+  }).join('');
+  shell(screen, `<section class="card"><h2>연결된 생각 서랍</h2>
+    ${drawer || '<p>아직 연결된 생각이 없습니다. 일기를 저장하면 과거 메모 꼬리물기를 추천해 드려요.</p>'}</section>
+    <section class="card"><h2>생각 묶음 마크다운 추출</h2>
+    ${entries.length ? `<textarea readonly>${esc(markdown)}</textarea><div class="row"><button id="copy-md">복사하기</button><button id="download-md">마크다운 파일 저장</button></div>`
+      : '<p>아직 내보낼 일기가 없습니다. 오늘 일기를 먼저 써 보세요.</p><p><button disabled>복사하기</button></p>'}
+    </section>`);
+  app.querySelector('#copy-md')?.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(markdown); toast('✓ 완료 · 마크다운을 복사했어요.');
+  });
+  app.querySelector('#download-md')?.addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown' }));
+    a.download = 'noeulmaru-thoughts.md'; a.click(); URL.revokeObjectURL(a.href);
+  });
+}
+
+
+async function renderSearch(screen) {
+  let entries = await getAll('entries');
+  let filter = 'all';
+  shell(screen, `<section class="card"><label>검색어</label><input id="q" placeholder="일기 내용 검색">
+    <div class="row"><button data-filter="all">전체</button><button data-filter="bookmark">책갈피</button></div>
+    <div id="results"></div></section>`);
+  const draw = () => {
+    const q = app.querySelector('#q').value.trim();
+    const rows = entries.filter((e) => (!q || e.body.includes(q)) && (filter === 'all' || e.bookmarked));
+    app.querySelector('#results').innerHTML = list(rows, (e) =>
+      `<article class="card"><small>${esc(displayZettelId(e))} · ${esc(NOTE_TYPES[e.type] || e.type || '')} · ${esc(e.date)}</small><p>${esc(e.body)}</p>${(e.links || []).map((z) => `<p>→ [[${esc(z)}]]</p>`).join('')}${backlinksFor(e, entries).map((b) => `<p>← ${esc(displayZettelId(b))}에서 연결됨</p>`).join('')}<button data-bookmark="${e.id}">${e.bookmarked ? '✓ 책갈피됨' : '책갈피'}</button></article>`);
+    app.querySelectorAll('[data-bookmark]').forEach((b) => b.addEventListener('click', async () => {
+      const entry = entries.find((e) => e.id === b.dataset.bookmark);
+      entry.bookmarked = !entry.bookmarked; await put('entries', entry); draw();
+    }));
+  };
+  app.querySelector('#q').addEventListener('input', draw);
+  app.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; draw(); }));
+  draw();
+}
+
+async function renderSettings(screen) {
+  const [fontSize, theme, consent, subscription] = await Promise.all([
+    getSetting('fontSize', 18), getSetting('theme', 'light'), getSetting('draftActivityConsent', false), getSetting('subscriptionActive', false),
+  ]);
+  shell(screen, `
+    <section class="card">
+      <label>글자 크기</label><div class="row">${[18, 21, 24].map((n) => `<button data-font="${n}" class="${n === fontSize ? 'done' : ''}">${n}px</button>`).join('')}</div>
+      <label>시간대 배경 (아침 · 낮 · 노을 · 밤)</label>
+      <div class="grid">${THEMES.map((t) => `<button type="button" class="theme-card" data-theme="${t.id}" aria-pressed="${normalizeTheme(theme) === t.id}"><span class="theme-swatch" style="display:block;background:${t.preview}"></span>${t.label}</button>`).join('')}</div>
+      <p class="hint">(미리 보기를 누르면 바로 바뀝니다)</p>
+      <label><input type="checkbox" id="consent" ${consent ? 'checked' : ''} style="width:auto;min-height:auto"> 동선·사진·건강 기록을 일기 초안 만들 때만 사용 (철회 가능)</label>
+      <label><input type="checkbox" id="subscription" ${subscription ? 'checked' : ''} style="width:auto;min-height:auto"> 구독 중 (광고 숨김)</label>
+      <h3>알림</h3>
+      <p>밤 3감사 알림 21:00 · 미작성 시 22:00에 1회만 · 가족 알림 오전 9:00</p>
+      <p class="muted">알림을 누르면 밤 3감사 작성 화면으로 이동합니다. 설정은 즉시 저장됩니다.</p>
+    </section>
+    <section class="card"><h2>선택형 계정 연결·백업</h2>
+      <p>연결하지 않아도 모든 핵심 기능을 사용할 수 있습니다. 연결을 선택한 경우에만 아래 데이터 종류별로 백업·동기화합니다.</p>
+      <div class="row" role="radiogroup" aria-label="백업 계정 선택">
+        <label><input type="radio" name="backup-provider" value="google" checked style="width:auto;min-height:auto"> Google 계정</label>
+        <label><input type="radio" name="backup-provider" value="naver" style="width:auto;min-height:auto"> 네이버 계정</label>
+      </div>
+      ${['일기', '건강', '사진', '동선'].map((name) => `<label><input type="checkbox" data-sync-type="${name}" style="width:auto;min-height:auto"> ${name}</label>`).join('')}
+      <div class="row"><button id="install-app">앱으로 설치</button><button id="connect-backup">계정 연결 준비하기</button><button id="disconnect-backup">연결 해제</button></div>
+      <p class="muted" id="backup-state">현재 상태: 연결 안 함 · 데이터는 이 기기에만 있습니다.</p>
+    </section>
+    <section class="card"><h2>내 휴대폰에 파일로 저장(내보내기/불러오기)</h2>
+      <div class="row"><button id="export">파일로 내보내기</button>
+      <label class="button">파일 불러오기<input id="import" type="file" accept="application/json" hidden></label></div>
+      <p class="hint">(선택형 계정 백업·동기화는 다음 단계입니다. 지금은 파일로 직접 보관합니다)</p>
+    </section>
+    <section class="card"><h2>Google Drive 일기 저장·연동</h2>
+      <p>정식 앱에서는 Google 로그인 후 앱이 만든 파일에만 접근하는 최소 권한으로, 선택한 종류만 자동 백업합니다.</p>
+      <p class="hint">(권한 ${DRIVE_BACKUP_DESIGN.scope} · 폴더 ${DRIVE_BACKUP_DESIGN.folder} · ${DRIVE_BACKUP_DESIGN.trigger})</p>
+      <div class="row"><button id="copy-today-md">오늘 일기 마크다운(Z번호 포함) 복사</button><button id="download-today-md">오늘 일기 마크다운 내보내기</button></div>
+      <p class="hint">(테스트 중에도 G 드라이브 제텔카스텐에 그대로 붙여 넣을 수 있습니다)</p>
+    </section>
+    <section class="card"><h2>개발 검증용</h2>
+      <button id="seed">체험 기록 5일 만들기</button>
+      <p class="muted">자동 초안 흐름을 확인하기 위한 샘플입니다.</p>
+    </section>${adSlot(subscription)}`);
+  app.querySelectorAll('[data-font]').forEach((b) => b.addEventListener('click', async () => {
+    applyFont(b.dataset.font);
+    await setSetting('fontSize', Number(b.dataset.font));
+  }));
+  app.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', async () => {
+    document.body.dataset.theme = b.dataset.theme;
+    app.querySelectorAll('[data-theme]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    await setSetting('theme', b.dataset.theme);
+  }));
+  app.querySelector('#consent').addEventListener('change', (e) => setSetting('draftActivityConsent', e.target.checked));
+  app.querySelector('#subscription').addEventListener('change', async (e) => {
+    await setSetting('subscriptionActive', e.target.checked); renderSettings(screen);
+  });
+  bindAd();
+  app.querySelector('#install-app').addEventListener('click', async () => {
+    if (!window.__noeulInstallPrompt) return toast('브라우저 메뉴에서 홈 화면에 추가를 선택해 주세요.');
+    window.__noeulInstallPrompt.prompt();
+    await window.__noeulInstallPrompt.userChoice;
+    window.__noeulInstallPrompt = null;
+  });
+  app.querySelector('#connect-backup').addEventListener('click', async () => {
+    const types = [...app.querySelectorAll('[data-sync-type]:checked')].map((el) => el.dataset.syncType);
+    if (!types.length) return toast('백업할 데이터 종류를 먼저 골라 주세요.');
+    const provider = app.querySelector('input[name="backup-provider"]:checked')?.value || 'google';
+    await setSetting('optionalBackup', { status: 'ready-to-connect', provider, types, updatedAt: new Date().toISOString() });
+    app.querySelector('#backup-state').textContent = `현재 상태: ${provider === 'naver' ? '네이버' : 'Google'} 계정 연결 준비 완료 · 선택 항목 ${types.join(', ')} · 아직 외부로 전송하지 않았습니다.`;
+    toast('선택 항목을 저장했어요. 아직 외부로 전송하지 않았습니다.');
+  });
+  app.querySelector('#disconnect-backup').addEventListener('click', async () => {
+    await setSetting('optionalBackup', { status: 'disconnected', types: [] });
+    app.querySelector('#backup-state').textContent = '현재 상태: 연결 안 함 · 데이터는 이 기기에만 있습니다.';
+  });
+  app.querySelector('#export').addEventListener('click', async () => {
+    const blob = new Blob([JSON.stringify(await exportAll(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `noeulmaru-backup-${todayKey()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  app.querySelector('#import').addEventListener('change', async (event) => {
+    if (!window.confirm('복원하면 현재 기록을 덮어쓸 수 있습니다. 계속할까요?')) return;
+    await importAll(JSON.parse(await event.target.files[0].text()));
+    toast('백업을 가져왔어요.');
+  });
+  const todayMd = async () => todayMarkdown(await getAll('entries'), todayKey());
+  app.querySelector('#copy-today-md').addEventListener('click', async () => {
+    const md = await todayMd();
+    if (!md) return toast('오늘 쓴 일기가 아직 없습니다.');
+    await navigator.clipboard.writeText(md); toast('✓ 완료 · 오늘 일기 마크다운을 복사했어요.');
+  });
+  app.querySelector('#download-today-md').addEventListener('click', async () => {
+    const md = await todayMd();
+    if (!md) return toast('오늘 쓴 일기가 아직 없습니다.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+    a.download = `noeulmaru-${todayKey()}.md`; a.click(); URL.revokeObjectURL(a.href);
+  });
+  app.querySelector('#seed').addEventListener('click', async () => {
+    for (let i = 4; i >= 0; i -= 1) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const date = todayKey(d);
+      await put('activities', { id: makeId('activity'), date, time: '10:00', place: '동네 공원', label: '산책' });
+      await put('healthLogs', { id: makeId('health'), date, exercise: '걷기', steps: 4200 + i * 100, source: 'sample' });
+    }
+    await setSetting('draftActivityConsent', true);
+    toast('체험 기록 5일을 만들었어요. 일기 화면에서 초안을 만들어 보세요.');
+  });
+}
+
+const renderers = {
+  onboarding: renderOnboarding, home: renderHome, health: renderHealth, write: renderWrite,
+  draft: renderDraft, gratitude: renderGratitude, timeline: renderTimeline, monthly: renderMonthly, family: renderFamily,
+  hospital: renderHospital, 'export-notes': renderExportNotes, search: renderSearch, settings: renderSettings,
+};
+
+async function route() {
+  const slug = location.hash.replace('#/', '') || 'home';
+  const screen = screenBySlug(slug);
+  const [fontSize, theme] = await Promise.all([getSetting('fontSize', 18), getSetting('theme', 'light')]);
+  applyFont(fontSize);
+  document.body.dataset.theme = normalizeTheme(theme);
+  await renderers[screen.slug](screen);
+}
+
+window.addEventListener('hashchange', route);
+route().catch((error) => { app.innerHTML = `<main><section class="card">앱을 여는 중 문제가 생겼어요.<br>${esc(error.message)}</section></main>`; });
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); window.__noeulInstallPrompt = event; });
+
+</script></body></html>
