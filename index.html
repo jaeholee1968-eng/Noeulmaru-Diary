@@ -54,7 +54,9 @@ button, .button {
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
   touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.save-bar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0;z-index:1}
+details{margin:14px 0} summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 button.done { background: var(--green); border-color: var(--green); color: #fff; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -2842,17 +2844,32 @@ const list = (rows, render, empty = '아직 기록이 없습니다.') =>
 
 async function renderHome(screen) {
   const today = todayKey();
-  const [entries, health, recordDays, onboarded] = await Promise.all([
+  const [entries, health, recordDays, onboarded, allEntries, lastBackupAt] = await Promise.all([
     getByDate('entries', today), getByDate('healthLogs', today), countRecordDays(), getSetting('onboarded', false),
+    getAll('entries'), getSetting('lastBackupAt', null),
   ]);
   if (!onboarded) return renderOnboarding(screenBySlug('onboarding'));
   const hasHealth = health.length > 0;
   const hasDiary = entries.some((e) => e.type !== 'gratitude');
   const hasGrat = entries.some((e) => e.type === 'gratitude');
+  const isKakao = /KAKAOTALK/i.test(navigator.userAgent);
+  const backupBase = lastBackupAt ? new Date(lastBackupAt).getTime()
+    : Math.min(...allEntries.map((e) => new Date(e.date).getTime()).filter(Number.isFinite), Date.now());
+  const backupDays = Math.floor((Date.now() - backupBase) / 86400000);
+  const showBackupCard = allEntries.length >= 3 && (!lastBackupAt || backupDays > 7);
   shell(screen, `
+    ${isKakao ? '<section class="card"><p>⚠ 카카오톡 안에서 열면 일기가 사라질 수 있어요. 오른쪽 아래 ⋮ → 다른 브라우저로 열기를 눌러 주세요.</p></section>' : ''}
+    <section class="card">
+      <a class="button primary" href="#/write" style="width:100%;min-height:72px;font-size:1.3em">✍️ 오늘 일기 쓰기${hasDiary ? ' ✓ 완료' : ''}</a>
+      <div class="grid" style="margin-top:10px">
+        <a class="button" href="#/health" style="width:100%">🌿 건강 기록${hasHealth ? ' ✓ 완료' : ''}</a>
+        <a class="button" href="#/gratitude" style="width:100%">🙏 감사 3가지${hasGrat ? ' ✓ 완료' : ''}</a>
+      </div>
+    </section>
+    ${showBackupCard ? `<section class="card"><p>💾 일기 백업을 안 한 지 ${backupDays}일 됐어요</p><a class="button" href="#/settings">백업 파일 만들기</a></section>` : ''}
     <section class="card" style="padding:14px 12px 16px">
       <h2 style="text-align:center;margin-bottom:4px">노을마루 일기의 집</h2>
-      <p class="hint" style="text-align:center;margin-top:0">지붕과 세 기둥을 눌러 오늘의 기록을 세워 보세요</p>
+      <p class="hint" style="text-align:center;margin-top:0">오늘 채운 기둥이 환하게 켜집니다</p>
       <div style="position:relative;width:100%;max-width:440px;margin:0 auto">
       <svg viewBox="0 0 340 286" style="width:100%;max-width:440px;display:block;margin:0 auto" role="img" aria-label="건강, 오늘, 감사의 세 기둥 위에 세워진 일기의 집">
         <defs>
@@ -2925,10 +2942,6 @@ async function renderHome(screen) {
         <rect x="20" y="242" width="300" height="32" rx="8" fill="#efe9e0" stroke="#cbbba6" stroke-width="1.5"/>
         <text x="170" y="262" font-size="11.5" font-weight="700" text-anchor="middle" fill="#5a4632">${today} · 건강·오늘·감사의 주춧돌</text>
       </svg>
-      <a href="#/write" aria-label="지붕 일기 쓰기로 이동" style="position:absolute;left:5%;top:3%;width:90%;height:31%;display:block;z-index:2"></a>
-      <a href="#/health" aria-label="기둥 1 건강 체크로 이동" style="position:absolute;left:10%;top:36%;width:24%;height:48%;display:block;z-index:2"></a>
-      <a href="#/write" aria-label="기둥 2 오늘 일기 쓰기로 이동" style="position:absolute;left:38%;top:36%;width:24%;height:48%;display:block;z-index:2"></a>
-      <a href="#/gratitude" aria-label="기둥 3 밤 3가지 감사로 이동" style="position:absolute;left:66%;top:36%;width:24%;height:48%;display:block;z-index:2"></a>
       </div>
     </section>
     ${recordDays >= 5
@@ -3149,39 +3162,82 @@ async function renderWrite(screen) {
   const [recordDays, entries] = await Promise.all([countRecordDays(), getByDate('entries', today)]);
   let selectedPhotos = [];
   shell(screen, `
-    <section class="card"><h2>일기 작성 방식</h2>
-      <div class="grid">
-        <button type="button" class="primary" id="mode-voice">① 음성 대화형 다이어리</button>
-        <button type="button" id="mode-direct">② 음성·서면 혼합 방식</button>
-      </div>
-      <p class="hint">(①은 제가 질문을 읽어 드리고 “네/아니오”나 말씀으로 답하시면 칸이 자동으로 채워집니다. ②는 아래 항목별로 말하거나 직접 쓰시면 됩니다)</p>
-      <div id="dialogue-area"></div>
-    </section>
     <section class="card"><h2>오늘의 질문</h2><p>${esc(questionForDate().text)}</p><p class="hint">(${esc(questionForDate().category)} · 365질문 ${esc(questionForDate().id)})</p></section>
+    <form class="card" id="entry-form">
+      <p class="hint" id="draft-restored" hidden>작성 중이던 글을 불러왔어요</p>
+      <label>일기</label><textarea name="body" required placeholder="오늘 하루를 천천히 적어 보세요."></textarea>
+      <div class="row"><button type="button" id="voice">음성으로 입력</button></div>
+      <div id="stt-area"></div>
+      <details>
+        <summary>기분·날씨·사진·위치 더 적기 (선택)</summary>
+        <label>기록 종류</label>
+        <select name="type"><option value="daily">일상 일기</option><option value="idea">💡 영감·아이디어</option><option value="reading">📚 독서·배움</option></select>
+        <label>오늘의 기분</label>
+        <select name="mood"><option value="">고르지 않음</option>${MOODS.map((m) => `<option>${m}</option>`).join('')}</select>
+        <label>거주지·날씨</label><input name="weather" placeholder="예: 서울 · 맑음 7°C">
+        <p class="hint">(음성 대화형에서 거주지를 확인하면 날씨·온도를 자동으로 가져옵니다)</p>
+        <label>설레임 질문</label><p>${EXCITEMENT_QUESTION}</p><input name="excitement" placeholder="한 줄로 적어 주세요">
+        <label>사진·동영상 첨부 (최대 5개, 개당 5MB)</label>
+        <input id="photos" type="file" accept="image/*,video/*" multiple>
+        <p class="muted">사진과 동영상을 첨부하시면 추후 그걸 기초로 하여 당신의 일기를 대신 써 드리고, 당신의 승인을 받습니다.</p>
+        <label>체크인 위치 (행정동까지만)</label>
+        <input name="checkin" placeholder="예: 행당동">
+        <div id="photo-list"></div>
+      </details>
+      <details>
+        <summary>말로 대화하며 쓰기</summary>
+        <div class="grid">
+          <button type="button" class="primary" id="mode-voice">① 음성 대화형 다이어리</button>
+          <button type="button" id="mode-direct">② 음성·서면 혼합 방식</button>
+        </div>
+        <p class="hint">(①은 제가 질문을 읽어 드리고 “네/아니오”나 말씀으로 답하시면 칸이 자동으로 채워집니다. ②는 항목별로 말하거나 직접 쓰시면 됩니다)</p>
+        <div id="dialogue-area"></div>
+      </details>
+      <div class="save-bar"><button class="primary" style="width:100%">일기 저장</button></div>
+    </form>
     <section class="card"><h2>자동 일기 초안</h2>
       <p>${recordDays >= 5 ? '기록 5일 이상이라 초안을 확인할 수 있어요.' : `초안까지 ${5 - recordDays}일 남았어요.`}</p>
       ${recordDays >= 5 ? '' : '<p class="hint">(5일 일기를 작성하시면 제가 먼저 초안을 만들어 드려 검토·수정만 하시면 됩니다)</p>'}
       <a class="button" href="#/draft">AI 초안 미리보기</a>
     </section>
-    <form class="card" id="entry-form">
-      <label>기록 종류</label>
-      <select name="type"><option value="daily">일상 일기</option><option value="idea">💡 영감·아이디어</option><option value="reading">📚 독서·배움</option></select>
-      <label>오늘의 기분</label>
-      <select name="mood"><option value="">고르지 않음</option>${MOODS.map((m) => `<option>${m}</option>`).join('')}</select>
-      <label>거주지·날씨</label><input name="weather" placeholder="예: 서울 · 맑음 7°C">
-      <p class="hint">(음성 대화형에서 거주지를 확인하면 날씨·온도를 자동으로 가져옵니다)</p>
-      <label>일기</label><textarea name="body" required placeholder="오늘 하루를 천천히 적어 보세요."></textarea>
-      <label>설레임 질문</label><p>${EXCITEMENT_QUESTION}</p><input name="excitement" placeholder="한 줄로 적어 주세요">
-      <div id="stt-area"></div>
-      <label>사진·동영상 첨부 (최대 5개, 개당 5MB)</label>
-      <input id="photos" type="file" accept="image/*,video/*" multiple>
-      <p class="muted">사진과 동영상을 첨부하시면 추후 그걸 기초로 하여 당신의 일기를 대신 써 드리고, 당신의 승인을 받습니다.</p>
-      <label>체크인 위치 (행정동까지만)</label>
-      <input name="checkin" placeholder="예: 행당동">
-      <div id="photo-list"></div>
-      <div class="row"><button type="button" id="voice">음성으로 입력</button><button class="primary">일기 저장</button></div>
-    </form>
     <section class="card"><h2>오늘 쓴 일기</h2>${list(entries, (e) => `<article><p>${esc(e.body)}</p><small class="muted">${esc(e.mood || '')}</small></article>`)}</section>`);
+
+  const DRAFT_KEY = 'nd_draft_' + today;
+  const draftFields = ['body', 'weather', 'excitement', 'mood', 'type', 'checkin'];
+  const renderSaved = () => {
+    shell(screen, `
+      <section class="card"><h2>✓ 일기를 저장했어요</h2>
+        <div class="grid">
+          <a class="button primary" href="#/gratitude">🙏 감사 3가지 쓰러 가기</a>
+          <a class="button" href="#/home">홈으로</a>
+          <button type="button" id="write-more">한 편 더 쓰기</button>
+        </div>
+      </section>`);
+    app.querySelector('#write-more').addEventListener('click', () => renderWrite(screen));
+  };
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (draft && draftFields.some((k) => draft[k])) {
+      for (const k of draftFields) {
+        const el = app.querySelector(`#entry-form [name="${k}"]`);
+        if (el && draft[k]) el.value = draft[k];
+      }
+      app.querySelector('#draft-restored').hidden = false;
+    }
+  } catch { /* 임시저장 복원 실패는 무시 */ }
+  let draftTimer = null;
+  const saveDraft = () => {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      try {
+        const data = {};
+        for (const k of draftFields) data[k] = app.querySelector(`#entry-form [name="${k}"]`)?.value || '';
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      } catch { /* 임시저장 실패는 무시 */ }
+    }, 400);
+  };
+  app.querySelector('#entry-form').addEventListener('input', saveDraft);
+  app.querySelector('#entry-form').addEventListener('change', saveDraft);
 
   const drawPhotos = () => {
     app.querySelector('#photo-list').innerHTML = selectedPhotos.map((photo, i) =>
@@ -3210,6 +3266,7 @@ async function renderWrite(screen) {
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
     };
     await put('entries', saved);
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* 무시 */ }
     const checkin = displayPlace(String(f.get('checkin') || ''));
     for (const photo of selectedPhotos) {
       // 1차: 사진 파일 정보(촬영·수정 시각 등 메타데이터)와 체크인 위치로 동선 조각을 모은다.
@@ -3219,19 +3276,19 @@ async function renderWrite(screen) {
     }
     toast('✓ 완료 · 일기를 이 기기에 저장했어요.');
     const recs = recommendLinks(saved, allBefore);
-    if (!recs.length) return renderWrite(screen);
+    if (!recs.length) return renderSaved();
     const panel = document.createElement('section'); panel.className = 'card';
     panel.innerHTML = `<h2>과거 메모 꼬리물기</h2><p>${esc(saved.zettelId)} · ${esc(NOTE_TYPES[saved.type] || saved.type)}와 이어지는 과거 메모예요.</p>` +
       recs.map((r) => `<article class="card"><small>${esc(displayZettelId(r))} · ${esc(NOTE_TYPES[r.type] || r.type || '')}</small><p>${esc(r.body.slice(0, 120))}</p><button type="button" data-link-z="${esc(r.id)}">[[${esc(displayZettelId(r))}]] 연결하기</button></article>`).join('') +
       '<p><button type="button" id="skip-link">연결하지 않고 마치기</button></p>';
-    app.append(panel); panel.scrollIntoView({ behavior: 'smooth' });
+    app.querySelector('main').append(panel); panel.scrollIntoView({ behavior: 'smooth' });
     panel.querySelectorAll('[data-link-z]').forEach((b) => b.addEventListener('click', async () => {
       const target = recs.find((r) => r.id === b.dataset.linkZ);
       saved = linkEntry(saved, target); await put('entries', saved);
       b.textContent = '✓ 연결했어요'; b.disabled = true;
       toast(`✓ 완료 · [[${displayZettelId(target)}]]와 연결했어요.`);
     }));
-    panel.querySelector('#skip-link').addEventListener('click', () => renderWrite(screen));
+    panel.querySelector('#skip-link').addEventListener('click', () => renderSaved());
   });
 
   const canSpeak = () => typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
@@ -3275,6 +3332,7 @@ async function renderWrite(screen) {
         app.querySelector('input[name="weather"]').value = await fetchWeather(city);
         app.querySelector('textarea[name="body"]').value = [answers.daily, answers.body].filter(Boolean).join('\n\n');
         if (answers.excitement) app.querySelector('input[name="excitement"]').value = answers.excitement;
+        saveDraft();
         area.innerHTML = '<p>✓ 완료 · 말씀하신 내용으로 아래 칸을 채웠어요. 확인하고 고친 뒤 저장해 주세요.</p><p class="hint">(저장은 직접 [일기 저장]을 누르셔야 합니다)</p>';
         speak('말씀하신 내용으로 칸을 채웠어요. 확인하고 저장해 주세요.');
         return;
@@ -3370,7 +3428,7 @@ async function renderWrite(screen) {
     };
     recognition.onend = () => {
       clearInterval(timer);
-      if (finalText.trim()) app.querySelector('textarea[name="body"]').value += finalText;
+      if (finalText.trim()) { app.querySelector('textarea[name="body"]').value += finalText; saveDraft(); }
       else if (!area.querySelector('#retry-voice')) area.innerHTML = '<p class="muted">음성 결과가 없어 저장하지 않았어요.</p>';
     };
     recognition.start();
@@ -3674,8 +3732,9 @@ async function renderSearch(screen) {
 }
 
 async function renderSettings(screen) {
-  const [fontSize, theme, consent, subscription] = await Promise.all([
+  const [fontSize, theme, consent, subscription, lastBackupAt] = await Promise.all([
     getSetting('fontSize', 18), getSetting('theme', 'light'), getSetting('draftActivityConsent', false), getSetting('subscriptionActive', false),
+    getSetting('lastBackupAt', null),
   ]);
   shell(screen, `
     <section class="card">
@@ -3700,8 +3759,9 @@ async function renderSettings(screen) {
       <p class="muted" id="backup-state">현재 상태: 연결 안 함 · 데이터는 이 기기에만 있습니다.</p>
     </section>
     <section class="card"><h2>내 휴대폰에 파일로 저장(내보내기/불러오기)</h2>
-      <div class="row"><button id="export">파일로 내보내기</button>
+      <div class="row"><button id="export">백업 파일 만들기·보내기</button>
       <label class="button">파일 불러오기<input id="import" type="file" accept="application/json" hidden></label></div>
+      <p id="backup-last">마지막 백업: ${lastBackupAt ? esc(String(lastBackupAt).slice(0, 10)) : '아직 없음'}</p>
       <p class="hint">(선택형 계정 백업·동기화는 다음 단계입니다. 지금은 파일로 직접 보관합니다)</p>
     </section>
     <section class="card"><h2>Google Drive 일기 저장·연동</h2>
@@ -3747,12 +3807,32 @@ async function renderSettings(screen) {
     app.querySelector('#backup-state').textContent = '현재 상태: 연결 안 함 · 데이터는 이 기기에만 있습니다.';
   });
   app.querySelector('#export').addEventListener('click', async () => {
-    const blob = new Blob([JSON.stringify(await exportAll(), null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `noeulmaru-backup-${todayKey()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const json = JSON.stringify(await exportAll(), null, 2);
+    const fileName = `noeulmaru-backup-${todayKey()}.json`;
+    const file = new File([json], fileName, { type: 'application/json' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: '노을마루의 일기 백업' });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+    } catch (error) {
+      if (error?.name === 'AbortError') return; // 사용자가 공유를 취소함
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    const now = new Date().toISOString();
+    await setSetting('lastBackupAt', now);
+    const lastEl = app.querySelector('#backup-last');
+    if (lastEl) lastEl.textContent = `마지막 백업: ${now.slice(0, 10)}`;
+    toast('✓ 완료 · 백업 파일을 만들었어요.');
   });
   app.querySelector('#import').addEventListener('change', async (event) => {
     if (!window.confirm('복원하면 현재 기록을 덮어쓸 수 있습니다. 계속할까요?')) return;
