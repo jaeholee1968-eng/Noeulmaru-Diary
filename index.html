@@ -55,6 +55,8 @@ button, .button {
   touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.entry-card.highlight{outline:3px solid var(--accent);outline-offset:2px}
+.zlink{min-height:52px;padding:8px 12px;border-radius:999px;font-weight:700}
 .save-bar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0;z-index:1}
 details{margin:14px 0} summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 button.done { background: var(--green); border-color: var(--green); color: #fff; }
@@ -69,7 +71,7 @@ input, textarea, select {
 textarea { min-height: 150px; resize: vertical; }
 nav.bottom {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   background: var(--card); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -455,9 +457,43 @@ function displayZettelId(entry, index = 0) {
 const words = (text = '') => new Set(String(text).toLowerCase().match(/[가-힣a-z0-9]{2,}/g) || []);
 function recommendLinks(entry, entries = [], limit = 3) {
   const mine = words(entry.body);
-  return entries.filter((e) => e.id !== entry.id)
-    .map((e) => ({ entry: e, score: [...words(e.body)].filter((w) => [...mine].some((m) => m.slice(0, 2) === w.slice(0, 2))).length + (e.type === entry.type ? 1 : 0) }))
-    .filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, limit).map((r) => r.entry);
+  const already = new Set(entry.links || []);
+  const now = Date.now();
+  return entries.filter((e) => e.id !== entry.id && !already.has(displayZettelId(e)))
+    .map((e) => {
+      const theirs = words(e.body);
+      let score = 0;
+      for (const w of theirs) {
+        if (mine.has(w)) score += 3; // 같은 단어
+        else if ([...mine].some((m) => m.slice(0, 2) === w.slice(0, 2))) score += 1; // 비슷한 단어
+      }
+      if (e.type === entry.type) score += 2;
+      if (e.bookmarked) score += 1;
+      const ageDays = (now - new Date(e.date).getTime()) / 86400000;
+      if (Number.isFinite(ageDays) && ageDays >= 0 && ageDays <= 30) score += 1; // 최근 글 가산
+      return { entry: e, score };
+    })
+    .filter((r) => r.score > 2)
+    .sort((a, b) => b.score - a.score || String(b.entry.date).localeCompare(String(a.entry.date)))
+    .slice(0, limit).map((r) => r.entry);
+}
+// Z번호가 없는 옛 기록(감사·초안 승인 등)에 날짜 기준 Z번호를 채워 넣는다. 데이터 구조는 그대로, zettelId 칸만 보강.
+async function ensureZettelIds(entries) {
+  const all = [...entries];
+  let changed = false;
+  for (const e of all) {
+    if (!e.zettelId && e.date) {
+      e.zettelId = zettelIdFor(e.date, all);
+      await put('entries', e);
+      changed = true;
+    }
+  }
+  return changed;
+}
+// 본문 속 [[Z…]]를 누를 수 있는 버튼으로 바꾼다. esc() 뒤에 적용해 사용자 글은 그대로 이스케이프된다.
+function linkifyZ(body = '') {
+  return esc(body).replace(/\[\[(Z[0-9]{8}-[0-9]{2,})\]\]/g,
+    '<button type="button" class="zlink" data-zlink="$1">[[$1]]</button>');
 }
 function linkEntry(entry, target) {
   const zid = displayZettelId(target);
@@ -2805,6 +2841,7 @@ function shell(screen, body) {
     ['health', '건강'],
     ['write', '일기'],
     ['gratitude', '감사'],
+    ['search', '서랍'],
     ['settings', '설정'],
   ];
   app.innerHTML = `
@@ -2817,6 +2854,7 @@ function shell(screen, body) {
           health: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="12" height="2.5" rx="1" fill="#2e7d4f"/><rect x="5.5" y="5" width="9" height="10" fill="#a5d6a7" stroke="#2e7d4f" stroke-width="1.2"/><rect x="4" y="15.5" width="12" height="2.5" rx="1" fill="#2e7d4f"/></svg>',
           write: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1.5 2,8 18,8" fill="#d96b4d"/><rect x="4.5" y="8.5" width="11" height="2" rx="0.8" fill="#c47d00"/><rect x="6" y="10.5" width="8" height="6.5" fill="#ffe082" stroke="#c47d00" stroke-width="1.1"/><rect x="4.5" y="17" width="11" height="2" rx="0.8" fill="#c47d00"/></svg>',
           gratitude: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="12" height="2.5" rx="1" fill="#6a42a8"/><rect x="5.5" y="5" width="9" height="10" fill="#d1c4e9" stroke="#6a42a8" stroke-width="1.2"/><rect x="4" y="15.5" width="12" height="2.5" rx="1" fill="#6a42a8"/></svg>',
+          search: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" fill="#d7b98a" stroke="#8b5a2b" stroke-width="1.4"/><line x1="3" y1="10" x2="17" y2="10" stroke="#8b5a2b" stroke-width="1.4"/><rect x="8" y="5.6" width="4" height="1.8" rx="0.9" fill="#8b5a2b"/><rect x="8" y="12.6" width="4" height="1.8" rx="0.9" fill="#8b5a2b"/></svg>',
           settings: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M15.7 4.3l-1.6 1.6M5.9 14.1l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
         };
         return `<a href="#/${slug}" ${slug === screen.slug ? 'aria-current="page"' : ''}>${icons[slug] || ''}<span>${label}</span></a>`;
@@ -3684,14 +3722,16 @@ async function renderHospital(screen) {
 
 
 async function renderExportNotes(screen) {
-  const entries = await getAll('entries');
+  let entries = await getAll('entries');
+  await ensureZettelIds(entries);
+  entries = await getAll('entries');
   const markdown = markdownBundle(entries);
   const drawer = entries.map((e, i) => {
     const backs = backlinksFor(e, entries);
     const linked = (e.links || []).length || backs.length;
     return linked ? `<article class="card"><small>${esc(displayZettelId(e, i))} · ${esc(NOTE_TYPES[e.type] || e.type || '')}</small><p>${esc(e.body.slice(0, 120))}</p>
-      ${(e.links || []).map((z) => `<p>→ [[${esc(z)}]]</p>`).join('')}
-      ${backs.map((b) => `<p>← ${esc(displayZettelId(b))}에서 연결됨</p>`).join('')}</article>` : '';
+      ${(e.links || []).map((z) => `<p>→ <button type="button" class="zlink" data-zlink="${esc(z)}">[[${esc(z)}]]</button></p>`).join('')}
+      ${backs.map((b) => `<p>← <button type="button" class="zlink" data-zlink="${esc(displayZettelId(b))}">[[${esc(displayZettelId(b))}]]</button>에서 연결됨</p>`).join('')}</article>` : '';
   }).join('');
   shell(screen, `<section class="card"><h2>연결된 생각 서랍</h2>
     ${drawer || '<p>아직 연결된 생각이 없습니다. 일기를 저장하면 과거 메모 꼬리물기를 추천해 드려요.</p>'}</section>
@@ -3699,6 +3739,10 @@ async function renderExportNotes(screen) {
     ${entries.length ? `<textarea readonly>${esc(markdown)}</textarea><div class="row"><button id="copy-md">복사하기</button><button id="download-md">마크다운 파일 저장</button></div>`
       : '<p>아직 내보낼 일기가 없습니다. 오늘 일기를 먼저 써 보세요.</p><p><button disabled>복사하기</button></p>'}
     </section>`);
+  app.querySelectorAll('[data-zlink]').forEach((b) => b.addEventListener('click', () => {
+    location.hash = '#/search';
+    toast(`서랍에서 [[${b.dataset.zlink}]]를 찾아보세요.`);
+  }));
   app.querySelector('#copy-md')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(markdown); toast('✓ 완료 · 마크다운을 복사했어요.');
   });
@@ -3712,18 +3756,63 @@ async function renderExportNotes(screen) {
 
 async function renderSearch(screen) {
   let entries = await getAll('entries');
+  await ensureZettelIds(entries);
+  entries = await getAll('entries');
   let filter = 'all';
-  shell(screen, `<section class="card"><label>검색어</label><input id="q" placeholder="일기 내용 검색">
-    <div class="row"><button data-filter="all">전체</button><button data-filter="bookmark">책갈피</button></div>
+  shell(screen, `<section class="card"><h2>일기 서랍</h2>
+    <p class="hint">지난 일기를 찾고, [[Z번호]]를 눌러 연결된 일기로 이동할 수 있어요.</p>
+    <label>검색어</label><input id="q" placeholder="일기 내용이나 Z번호 검색">
+    <div class="row"><button data-filter="all">전체</button><button data-filter="bookmark">책갈피</button><button data-filter="linked">연결된 글</button></div>
+    <p id="drawer-count" class="muted"></p>
     <div id="results"></div></section>`);
+  const sorted = () => [...entries].sort((a, b) =>
+    String(b.date || '').localeCompare(String(a.date || '')) ||
+    String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  const jumpTo = (zid) => {
+    const target = entries.find((e) => displayZettelId(e) === zid);
+    if (!target) return toast('연결된 일기를 찾지 못했어요. 지워진 일기일 수 있어요.');
+    filter = 'all'; app.querySelector('#q').value = '';
+    draw();
+    const card = app.querySelector(`[data-entry-card="${target.id}"]`);
+    if (card) {
+      card.classList.add('highlight');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => card.classList.remove('highlight'), 3000);
+    }
+  };
   const draw = () => {
     const q = app.querySelector('#q').value.trim();
-    const rows = entries.filter((e) => (!q || e.body.includes(q)) && (filter === 'all' || e.bookmarked));
+    const rows = sorted().filter((e) =>
+      (!q || (e.body || '').includes(q) || displayZettelId(e).includes(q)) &&
+      (filter === 'all' || (filter === 'bookmark' && e.bookmarked) ||
+       (filter === 'linked' && ((e.links || []).length || backlinksFor(e, entries).length))));
+    app.querySelector('#drawer-count').textContent = `일기 ${rows.length}편`;
     app.querySelector('#results').innerHTML = list(rows, (e) =>
-      `<article class="card"><small>${esc(displayZettelId(e))} · ${esc(NOTE_TYPES[e.type] || e.type || '')} · ${esc(e.date)}</small><p>${esc(e.body)}</p>${(e.links || []).map((z) => `<p>→ [[${esc(z)}]]</p>`).join('')}${backlinksFor(e, entries).map((b) => `<p>← ${esc(displayZettelId(b))}에서 연결됨</p>`).join('')}<button data-bookmark="${e.id}">${e.bookmarked ? '✓ 책갈피됨' : '책갈피'}</button></article>`);
+      `<article class="card entry-card" data-entry-card="${esc(e.id)}"><small>${esc(displayZettelId(e))} · ${esc(NOTE_TYPES[e.type] || e.type || '')} · ${esc(e.date || '')}</small><p>${linkifyZ(e.body || '')}</p>${(e.links || []).map((z) => `<p>→ <button type="button" class="zlink" data-zlink="${esc(z)}">[[${esc(z)}]]</button></p>`).join('')}${backlinksFor(e, entries).map((b) => `<p>← <button type="button" class="zlink" data-zlink="${esc(displayZettelId(b))}">[[${esc(displayZettelId(b))}]]</button>에서 연결됨</p>`).join('')}<div class="row"><button data-bookmark="${esc(e.id)}">${e.bookmarked ? '✓ 책갈피됨' : '책갈피'}</button><button data-delete-entry="${esc(e.id)}">이 일기 지우기</button></div></article>`,
+      '조건에 맞는 일기가 없어요.');
     app.querySelectorAll('[data-bookmark]').forEach((b) => b.addEventListener('click', async () => {
       const entry = entries.find((e) => e.id === b.dataset.bookmark);
       entry.bookmarked = !entry.bookmarked; await put('entries', entry); draw();
+    }));
+    app.querySelectorAll('[data-zlink]').forEach((b) =>
+      b.addEventListener('click', () => jumpTo(b.dataset.zlink)));
+    app.querySelectorAll('[data-delete-entry]').forEach((b) => b.addEventListener('click', async () => {
+      const entry = entries.find((e) => e.id === b.dataset.deleteEntry);
+      if (!entry) return;
+      const preview = String(entry.body || '').slice(0, 40);
+      if (!window.confirm(`${entry.date || ''} 일기를 지울까요?\n"${preview}…"\n지우면 되돌릴 수 없어요.`)) return;
+      await remove('entries', entry.id);
+      // 다른 일기에 남은 연결 표시도 함께 정리한다 (본문 글자는 건드리지 않음)
+      const zid = displayZettelId(entry);
+      for (const other of entries) {
+        if (other.id !== entry.id && (other.links || []).includes(zid)) {
+          other.links = other.links.filter((z) => z !== zid);
+          await put('entries', other);
+        }
+      }
+      entries = entries.filter((e) => e.id !== entry.id);
+      toast('일기를 지웠어요.');
+      draw();
     }));
   };
   app.querySelector('#q').addEventListener('input', draw);
